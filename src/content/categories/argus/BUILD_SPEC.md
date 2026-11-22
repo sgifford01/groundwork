@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
-| Status | `in-progress`: 2 seeds plus Chunk 4 (lease engine, simulator, 9 questions) built on 2026-11-14; Chunk 1 (rent rolls and base rent, 16 questions, with worked examples for the rent roll summary, CPI floors and caps and calendar-year rent) built on 2026-11-21; Chunk 2 (recoveries and concessions, 18 questions, with worked examples for controllable caps, the admin fee and the discounted NER) built on 2026-11-21. 45 of 70 |
+| Status | `in-progress`: 2 seeds plus Chunk 4 (lease engine, simulator, 9 questions) built on 2026-11-14; Chunk 1 (rent rolls and base rent, 16 questions, with worked examples for the rent roll summary, CPI floors and caps and calendar-year rent) built on 2026-11-21; Chunk 2 (recoveries and concessions, 18 questions, with worked examples for controllable caps, the admin fee and the discounted NER) built on 2026-11-21; Chunk 3 (market leasing assumptions and vacancy, 18 questions, with worked examples for the blended renewal rent and economic vacancy) built on 2026-11-21. 63 of 70 |
 | Build with | **Fable 5.2, high effort** (it includes a new engine and component) |
 | Legal verification | Not required |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, then this file, then `items.ts` in this folder (the two seeds are the quality bar) |
@@ -377,7 +377,41 @@ Turnover vacancy is the downtime the model already projects lease by lease. Gene
 | Effective gross revenue | `egr` | `=pgr-turnover-general-credit` | $2,256,000 |
 | TRAP: full allowance on top of turnover | `double_count` | `=pgr-turnover-allowance-credit` | $2,160,000 |
 
-#### Example 16: Percentage rent with a natural breakpoint (`argus-ex-percentage-rent`)
+#### Example 16: Market rent at expiry and the blended renewal rent (`argus-ex-renewal-rent`)
+
+Market rent grows to the date the lease expires: a lease that ends after year n re-leases at the start of year n + 1, at year-1 market rent x (1 + growth)^n. A renewing tenant often pays a share of market (a renewal discount); a new tenant pays market. The blended rent weights the two by the renewal probability: p x renewal share x market + (1 - p) x market.
+
+| Given | Name | Value |
+|---|---|---:|
+| Market rent today, year 1 ($/SF/yr) | `market` | $44.00 |
+| Market rent growth | `growth` | 3% |
+| Lease expires at the end of year | `expiry_year` | 3 |
+| Renewal probability | `renew_prob` | 65% |
+| Renewal rent as a share of market | `renew_share` | 95% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Market rent when the lease rolls ($/SF/yr) | `market_then` | `=market*(1+growth)^expiry_year` | $48.08 |
+| Blended rent at rollover ($/SF/yr) | `blended_rent` | `=renew_prob*renew_share*market_then+(1-renew_prob)*market_then` | $46.52 |
+| Blended rent as a share of market | `blended_share` | `=blended_rent/market_then` | 96.8% |
+
+#### Example 17: Physical vs. economic vacancy (`argus-ex-economic-vacancy`)
+
+Physical vacancy is empty space. Economic vacancy is all the potential rent not collected: empty space, plus free rent, plus tenants who occupy but do not pay. It is always at least as large as physical vacancy.
+
+| Given | Name | Value |
+|---|---|---:|
+| Potential base rent at full occupancy | `potential` | $2,400,000 |
+| Rent lost to empty space | `vacant_rent` | $144,000 |
+| Free rent given this year | `free_rent` | $60,000 |
+| Rent billed but not collected | `bad_debt` | $24,000 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Physical vacancy (by rent) | `physical` | `=vacant_rent/potential` | 6.0% |
+| Economic vacancy | `economic` | `=(vacant_rent+free_rent+bad_debt)/potential` | 9.5% |
+
+#### Example 18: Percentage rent with a natural breakpoint (`argus-ex-percentage-rent`)
 
 Retail leases often add percentage rent: a share of the tenant’s sales above a breakpoint. The natural breakpoint is base rent / percentage, the sales level at which the percentage alone would equal base rent.
 
@@ -393,7 +427,7 @@ Retail leases often add percentage rent: a share of the tenant’s sales above a
 | Percentage rent | `overage` | `=MAX(0,sales-breakpoint)*pct` | $24,000 |
 | Total rent | `total_rent` | `=base_rent+overage` | $204,000 |
 
-#### Example 17: Reading the valuation page: PV of cash flow plus resale (`argus-ex-valuation`)
+#### Example 19: Reading the valuation page: PV of cash flow plus resale (`argus-ex-valuation`)
 
 A lease-by-lease valuation discounts each year’s cash flow and a resale. The resale capitalises the NOI of the year AFTER the hold (year 6 for a 5-year hold) at the exit cap rate, less selling costs.
 
@@ -632,7 +666,7 @@ One chunk per session. Commit after each. Set `status: 'in-progress'` with the f
 | Chunk 0: seeds (done) | 2 | argus-recoveries-grid-three-structures, argus-baserent-numeric-escalated-year |
 | Chunk 1 (done 2026-11-21) | 16 | argus-rentroll (8) and argus-baserent (8 more) |
 | Chunk 2 (done 2026-11-21) | 18 | argus-recoveries (10 more) and argus-concessions (8) |
-| Chunk 3 | 18 | argus-mla (11) and argus-vacancy (7) |
+| Chunk 3 (done 2026-11-21) | 18 | argus-mla (11) and argus-vacancy (7) |
 | Chunk 4 (done 2026-11-14, built first) | 9 | The lease engine, the simulator component and the leasesim type (section 13); argus-simulator (6) and the first 3 of argus-reports |
 | Chunk 5 | 7 | argus-reports (6 more) and the capstone argus-case (1); set status to built |
 | **Total** | **70** | |

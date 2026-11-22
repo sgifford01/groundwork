@@ -300,6 +300,40 @@ export const SPEC: SpecData = {
       ],
     },
     {
+      id: 'argus-ex-renewal-rent',
+      title: 'Market rent at expiry and the blended renewal rent',
+      concept:
+        'Market rent grows to the date the lease expires: a lease that ends after year n re-leases at the start of year n + 1, at year-1 market rent x (1 + growth)^n. A renewing tenant often pays a share of market (a renewal discount); a new tenant pays market. The blended rent weights the two by the renewal probability: p x renewal share x market + (1 - p) x market.',
+      given: [
+        { name: 'market', label: 'Market rent today, year 1 ($/SF/yr)', value: 44, format: 'usd2' },
+        { name: 'growth', label: 'Market rent growth', value: 0.03, format: 'pct' },
+        { name: 'expiry_year', label: 'Lease expires at the end of year', value: 3, format: 'int' },
+        { name: 'renew_prob', label: 'Renewal probability', value: 0.65, format: 'pct' },
+        { name: 'renew_share', label: 'Renewal rent as a share of market', value: 0.95, format: 'pct' },
+      ],
+      steps: [
+        { name: 'market_then', label: 'Market rent when the lease rolls ($/SF/yr)', formula: '=market*(1+growth)^expiry_year', format: 'usd2' },
+        { name: 'blended_rent', label: 'Blended rent at rollover ($/SF/yr)', formula: '=renew_prob*renew_share*market_then+(1-renew_prob)*market_then', format: 'usd2' },
+        { name: 'blended_share', label: 'Blended rent as a share of market', formula: '=blended_rent/market_then', format: 'pct1' },
+      ],
+    },
+    {
+      id: 'argus-ex-economic-vacancy',
+      title: 'Physical vs. economic vacancy',
+      concept:
+        'Physical vacancy is empty space. Economic vacancy is all the potential rent not collected: empty space, plus free rent, plus tenants who occupy but do not pay. It is always at least as large as physical vacancy.',
+      given: [
+        { name: 'potential', label: 'Potential base rent at full occupancy', value: 2400000, format: 'usd' },
+        { name: 'vacant_rent', label: 'Rent lost to empty space', value: 144000, format: 'usd' },
+        { name: 'free_rent', label: 'Free rent given this year', value: 60000, format: 'usd' },
+        { name: 'bad_debt', label: 'Rent billed but not collected', value: 24000, format: 'usd' },
+      ],
+      steps: [
+        { name: 'physical', label: 'Physical vacancy (by rent)', formula: '=vacant_rent/potential', format: 'pct1' },
+        { name: 'economic', label: 'Economic vacancy', formula: '=(vacant_rent+free_rent+bad_debt)/potential', format: 'pct1' },
+      ],
+    },
+    {
       id: 'argus-ex-percentage-rent',
       title: 'Percentage rent with a natural breakpoint',
       concept:
@@ -360,7 +394,7 @@ export const SPEC: SpecData = {
     { title: 'Chunk 0: seeds (done)', items: 2, scope: 'argus-recoveries-grid-three-structures, argus-baserent-numeric-escalated-year' },
     { title: 'Chunk 1 (done 2026-11-21)', items: 16, scope: 'argus-rentroll (8) and argus-baserent (8 more)' },
     { title: 'Chunk 2 (done 2026-11-21)', items: 18, scope: 'argus-recoveries (10 more) and argus-concessions (8)' },
-    { title: 'Chunk 3', items: 18, scope: 'argus-mla (11) and argus-vacancy (7)' },
+    { title: 'Chunk 3 (done 2026-11-21)', items: 18, scope: 'argus-mla (11) and argus-vacancy (7)' },
     { title: 'Chunk 4 (done 2026-11-14, built first)', items: 9, scope: 'The lease engine, the simulator component and the leasesim type (section 13); argus-simulator (6) and the first 3 of argus-reports' },
     { title: 'Chunk 5', items: 7, scope: 'argus-reports (6 more) and the capstone argus-case (1); set status to built' },
   ],
