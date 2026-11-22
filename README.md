@@ -6,7 +6,7 @@ At its core is the **Excel & Pro Forma Modeling** course: short, mixed questions
 
 You answer short, mixed questions. Ones you miss come back within minutes; ones you know come back days later.
 
-**351 questions today.** Excel & Pro Forma Modeling (204, with a guide to 44 Excel functions), Plan Reading & Building Program (70, with generated, interactive architectural drawings), Entitlements & Zoning (40, every legal rule checked against an official California or City of San Diego source and dated), Commercial Leases & ARGUS (27 so far, with a lease-by-lease simulator), and two sample questions in each of the other five categories.
+**369 questions today.** Excel & Pro Forma Modeling (204, with a guide to 44 Excel functions), Plan Reading & Building Program (70, with generated, interactive architectural drawings), Entitlements & Zoning (40, every legal rule checked against an official California or City of San Diego source and dated), Commercial Leases & ARGUS (45 so far, with a lease-by-lease simulator), and two sample questions in each of the other five categories.
 
 Designed by Shane Gifford (real estate & development, UC San Diego) and built with AI coding tools (Claude Code). For learning only: nothing in it is legal, tax or investment advice. Open source under the GPL-3.0 licence (see `LICENSE`); it uses HyperFormula (GPL-3.0) to evaluate formulas.
 
@@ -209,7 +209,7 @@ On a small screen the Practice page leaves out spreadsheet tasks and shortcut dr
 | Category | Size | Status |
 |---|---|---|
 | **Excel & Pro Forma Modeling** (core) | 204 questions | Ready |
-| Commercial Leases & ARGUS | about 70 | In progress (27 questions: rent rolls, base rent and escalations, and the lease simulator) |
+| Commercial Leases & ARGUS | about 70 | In progress (45 questions: rent rolls, base rent and escalations, expense recoveries, concessions and net effective rent, and the lease simulator) |
 | Plan Reading & Building Program | 70 questions | Ready (with a 35-minute case study at the end) |
 | Entitlements & Zoning | 40 | Built: zoning, approvals, CEQA, state housing laws, San Diego process and fees, risk, and a guided case; every legal point dated and linked to its source |
 | Market Analysis | about 70 | Coming soon (2 samples) |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
-| Status | `in-progress`: 2 seeds plus Chunk 4 (lease engine, simulator, 9 questions) built on 2026-11-14; Chunk 1 (rent rolls and base rent, 16 questions, with worked examples for the rent roll summary, CPI floors and caps and calendar-year rent) built on 2026-11-21. 27 of 70 |
+| Status | `in-progress`: 2 seeds plus Chunk 4 (lease engine, simulator, 9 questions) built on 2026-11-14; Chunk 1 (rent rolls and base rent, 16 questions, with worked examples for the rent roll summary, CPI floors and caps and calendar-year rent) built on 2026-11-21; Chunk 2 (recoveries and concessions, 18 questions, with worked examples for controllable caps, the admin fee and the discounted NER) built on 2026-11-21. 45 of 70 |
 | Build with | **Fable 5.2, high effort** (it includes a new engine and component) |
 | Legal verification | Not required |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, then this file, then `items.ts` in this folder (the two seeds are the quality bar) |
@@ -126,7 +126,48 @@ A stop is a fixed dollar amount per SF. The tenant reimburses expenses per SF ab
 | Excess over the stop | `excess_psf` | `=MAX(0,opex_psf-stop)` | $1.00 |
 | Recovery | `recovery` | `=excess_psf*tenant_sf` | $12,000 |
 
-#### Example 4: Grossing up variable expenses (`argus-ex-gross-up`)
+#### Example 4: Controllable expense caps: cumulative vs. non-cumulative (`argus-ex-controllable-cap`)
+
+Some leases cap the yearly increase in controllable expenses (taxes and insurance are usually excluded). Non-cumulative: each year may rise at most the cap over the PRIOR year’s recoverable amount. Cumulative: each year may reach the base amount grown at the cap rate, so increases not used in a quiet year carry forward. Lease wording varies; this example uses those two definitions.
+
+| Given | Name | Value |
+|---|---|---:|
+| Controllable expenses, year 1 | `base` | $100,000 |
+| Annual cap on increases | `cap` | 5% |
+| Actual controllable expenses, year 2 | `actual_two` | $103,000 |
+| Actual controllable expenses, year 3 | `actual_three` | $112,000 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Non-cumulative cap: recoverable in year 2 | `non_cum_two` | `=MIN(actual_two,base*(1+cap))` | $103,000 |
+| Non-cumulative cap: recoverable in year 3 | `non_cum_three` | `=MIN(actual_three,non_cum_two*(1+cap))` | $108,150 |
+| Cumulative cap: recoverable in year 2 | `cum_two` | `=MIN(actual_two,base*(1+cap))` | $103,000 |
+| Cumulative cap: recoverable in year 3 | `cum_three` | `=MIN(actual_three,base*(1+cap)^2)` | $110,250 |
+
+*Note.* Year 2 used only 3% of the 5% allowed. The cumulative cap carries the unused 2% into year 3; the non-cumulative cap does not.
+
+#### Example 5: Administrative fee on recoveries, and the share denominator (`argus-ex-admin-fee`)
+
+Many leases add an administrative (management) fee to recovered expenses, often only to common area maintenance (CAM) and not to taxes or insurance. The pro rata share uses whatever denominator the lease names: total building area is the usual one; a leased-area denominator shifts the vacant space’s share onto tenants and needs explicit lease language.
+
+| Given | Name | Value |
+|---|---|---:|
+| Building rentable area (SF) | `building_sf` | 60,000 |
+| Leased area (SF) | `leased_sf` | 51,000 |
+| Tenant rentable area (SF) | `tenant_sf` | 9,000 |
+| Common area maintenance | `cam` | $420,000 |
+| Real estate taxes | `taxes` | $300,000 |
+| Insurance | `insurance` | $60,000 |
+| Administrative fee, on CAM only | `admin` | 10% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Pro rata share (building area) | `share` | `=tenant_sf/building_sf` | 15.0% |
+| Recovery with the admin fee on CAM | `recovery` | `=share*(cam*(1+admin)+taxes+insurance)` | $123,300 |
+| Share if the lease used leased area | `share_leased` | `=tenant_sf/leased_sf` | 17.6% |
+| Recovery on a leased-area share | `recovery_leased` | `=share_leased*(cam*(1+admin)+taxes+insurance)` | $145,059 |
+
+#### Example 6: Grossing up variable expenses (`argus-ex-gross-up`)
 
 Variable expenses (janitorial, utilities, management) fall when a building is partly empty. Leases let the landlord "gross up" variable expenses to a stated occupancy (often 95%) so that occupied tenants pay a fair share and a low-occupancy base year is not locked in. Fixed expenses are not grossed up.
 
@@ -145,7 +186,7 @@ Variable expenses (janitorial, utilities, management) fall when a building is pa
 
 *Note.* A common bug is grossing up the fixed expenses too.
 
-#### Example 5: Fixed annual escalations (`argus-ex-escalation`)
+#### Example 7: Fixed annual escalations (`argus-ex-escalation`)
 
 With fixed percentage steps, rent in lease year n = year-1 rent x (1 + step)^(n - 1). Year 1 has no escalation.
 
@@ -162,7 +203,7 @@ With fixed percentage steps, rent in lease year n = year-1 rent x (1 + step)^(n 
 | Annual base rent | `annual_rent` | `=tenant_sf*rent_psf` | $500,806 |
 | TRAP: one escalation too many | `wrong_extra_step` | `=tenant_sf*rent*(1+step)^yr` | $515,831 |
 
-#### Example 6: Rent roll summary: occupancy, weighted average rent and WALT (`argus-ex-rent-roll`)
+#### Example 8: Rent roll summary: occupancy, weighted average rent and WALT (`argus-ex-rent-roll`)
 
 Occupancy is leased area over total area. Weighted average rent is total annual rent over leased area (a vacant suite’s asking rent is not rent). WALT is the remaining lease term weighted by area, or by rent; leases run to the end of their expiry year, so remaining years = expiry year - current year + 1.
 
@@ -190,7 +231,7 @@ Occupancy is leased area over total area. Weighted average rent is total annual 
 
 *Note.* WALT by rent is longer here because the longer leases pay more per SF. The two measures differ whenever rent and remaining term move together.
 
-#### Example 7: CPI escalations with a floor and a cap (`argus-ex-cpi`)
+#### Example 9: CPI escalations with a floor and a cap (`argus-ex-cpi`)
 
 The escalation applied each year is CPI, but never below the floor or above the cap: MIN(cap, MAX(floor, CPI)). Each year escalates the previous year’s rent. The CPI figures here are invented.
 
@@ -212,7 +253,7 @@ The escalation applied each year is CPI, but never below the floor or above the 
 
 *Note.* The floor lifts the low year to 2.5% and the cap trims the high year to 5.0%.
 
-#### Example 8: Calendar-year rent from a lease that starts mid-year (`argus-ex-calendar-year`)
+#### Example 10: Calendar-year rent from a lease that starts mid-year (`argus-ex-calendar-year`)
 
 Lease years run from the commencement date; reports usually run by calendar year. A lease starting on 1 April has its first escalation on the next 1 April, so the following calendar year has three months at the old rent and nine at the new.
 
@@ -229,7 +270,7 @@ Lease years run from the commencement date; reports usually run by calendar year
 | Months at lease year 2 rent | `months_new` | `=12-months_old` | 9 |
 | Base rent for that calendar year | `calendar_rent` | `=tenant_sf*rent*(months_old+months_new*(1+step))/12` | $429,450 |
 
-#### Example 9: Free rent, TI, commissions and net effective rent (`argus-ex-ner`)
+#### Example 11: Free rent, TI, commissions and net effective rent (`argus-ex-ner`)
 
 Net effective rent (NER) spreads the landlord’s concessions over the lease term: (total base rent - free rent - tenant improvements - leasing commissions) / term, per SF per year. This simple version is undiscounted and uses flat rent. Convention used here: the commission is paid on rent actually payable (after free rent).
 
@@ -250,7 +291,30 @@ Net effective rent (NER) spreads the landlord’s concessions over the lease ter
 | Net effective rent ($/SF/yr) | `ner` | `=(payable-ti-lc)/term_yrs` | $23.58 |
 | NER as a share of face rent | `ner_share` | `=ner/rent` | 65.5% |
 
-#### Example 10: Blended market leasing assumptions (`argus-ex-mla`)
+#### Example 12: Discounted net effective rent (`argus-ex-discounted-ner`)
+
+The discounted NER is the level annual rent with the same present value as the landlord’s actual lease cash flows. Take the PV of the rent (less free rent) minus the TI and commission paid up front, then turn it into a level payment with PMT. Conventions here: annual cash flows at the end of each year; free rent in year 1; TI and commission paid at signing.
+
+| Given | Name | Value |
+|---|---|---:|
+| Face rent ($/SF/yr, flat) | `rent` | $36.00 |
+| Term (years) | `term_yrs` | 5 |
+| Free rent in year 1 (months) | `free_mo` | 4 |
+| Tenant improvement allowance ($/SF) | `ti` | $40.00 |
+| Leasing commission (% of rent payable) | `lc_pct` | 6% |
+| Discount rate (annual) | `disc` | 8% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Leasing commission ($/SF) | `lc` | `=lc_pct*(rent*term_yrs-rent*free_mo/12)` | $10.08 |
+| PV of rent received ($/SF) | `pv_rent` | `=NPV(disc,rent*(12-free_mo)/12,rent,rent,rent,rent)` | $132.63 |
+| PV after TI and commission ($/SF) | `pv_net` | `=pv_rent-ti-lc` | $82.55 |
+| Discounted NER ($/SF/yr) | `ner_disc` | `=PMT(disc,term_yrs,-pv_net)` | $20.67 |
+| Undiscounted NER, for comparison | `ner_simple` | `=(rent*term_yrs-rent*free_mo/12-ti-lc)/term_yrs` | $23.58 |
+
+*Note.* Discounting lowers the NER because the landlord pays the TI and commission now and collects the rent later.
+
+#### Example 13: Blended market leasing assumptions (`argus-ex-mla`)
 
 At lease expiry the tenant either renews (probability p) or leaves. Lease-by-lease models blend the two outcomes: blended value = p x renewal value + (1 - p) x new-tenant value. Downtime applies only if the tenant leaves, so blended downtime = (1 - p) x downtime.
 
@@ -274,7 +338,7 @@ At lease expiry the tenant either renews (probability p) or leaves. Lease-by-lea
 
 *Note.* The classic slip is weighting by the renewal probability the wrong way round (p x new + (1 - p) x renewal).
 
-#### Example 11: Cost of one lease rolling (`argus-ex-rollover`)
+#### Example 14: Cost of one lease rolling (`argus-ex-rollover`)
 
 Apply the blended assumptions to the expiring space: lost rent during downtime, tenant improvements and a commission on the new lease’s rent.
 
@@ -294,7 +358,7 @@ Apply the blended assumptions to the expiring space: lost rent during downtime, 
 | Leasing commission | `lc_cost` | `=lc*tenant_sf*market_rent*new_term` | $85,050 |
 | Total cost of the rollover | `total` | `=lost_rent+ti_cost+lc_cost` | $450,300 |
 
-#### Example 12: General vacancy, turnover vacancy and credit loss (`argus-ex-vacancy`)
+#### Example 15: General vacancy, turnover vacancy and credit loss (`argus-ex-vacancy`)
 
 Turnover vacancy is the downtime the model already projects lease by lease. General vacancy is a market-wide allowance (a % of potential gross revenue). To avoid counting vacancy twice, the general allowance is reduced by the turnover vacancy already in the cash flow, and never below zero. Credit loss (tenants who occupy but do not pay) is a separate line.
 
@@ -313,7 +377,7 @@ Turnover vacancy is the downtime the model already projects lease by lease. Gene
 | Effective gross revenue | `egr` | `=pgr-turnover-general-credit` | $2,256,000 |
 | TRAP: full allowance on top of turnover | `double_count` | `=pgr-turnover-allowance-credit` | $2,160,000 |
 
-#### Example 13: Percentage rent with a natural breakpoint (`argus-ex-percentage-rent`)
+#### Example 16: Percentage rent with a natural breakpoint (`argus-ex-percentage-rent`)
 
 Retail leases often add percentage rent: a share of the tenant’s sales above a breakpoint. The natural breakpoint is base rent / percentage, the sales level at which the percentage alone would equal base rent.
 
@@ -329,7 +393,7 @@ Retail leases often add percentage rent: a share of the tenant’s sales above a
 | Percentage rent | `overage` | `=MAX(0,sales-breakpoint)*pct` | $24,000 |
 | Total rent | `total_rent` | `=base_rent+overage` | $204,000 |
 
-#### Example 14: Reading the valuation page: PV of cash flow plus resale (`argus-ex-valuation`)
+#### Example 17: Reading the valuation page: PV of cash flow plus resale (`argus-ex-valuation`)
 
 A lease-by-lease valuation discounts each year’s cash flow and a resale. The resale capitalises the NOI of the year AFTER the hold (year 6 for a 5-year hold) at the exit cap rate, less selling costs.
 
@@ -567,7 +631,7 @@ One chunk per session. Commit after each. Set `status: 'in-progress'` with the f
 |---|---:|---|
 | Chunk 0: seeds (done) | 2 | argus-recoveries-grid-three-structures, argus-baserent-numeric-escalated-year |
 | Chunk 1 (done 2026-11-21) | 16 | argus-rentroll (8) and argus-baserent (8 more) |
-| Chunk 2 | 18 | argus-recoveries (10 more) and argus-concessions (8) |
+| Chunk 2 (done 2026-11-21) | 18 | argus-recoveries (10 more) and argus-concessions (8) |
 | Chunk 3 | 18 | argus-mla (11) and argus-vacancy (7) |
 | Chunk 4 (done 2026-11-14, built first) | 9 | The lease engine, the simulator component and the leasesim type (section 13); argus-simulator (6) and the first 3 of argus-reports |
 | Chunk 5 | 7 | argus-reports (6 more) and the capstone argus-case (1); set status to built |

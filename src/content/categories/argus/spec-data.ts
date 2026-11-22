@@ -55,6 +55,46 @@ export const SPEC: SpecData = {
       ],
     },
     {
+      id: 'argus-ex-controllable-cap',
+      title: 'Controllable expense caps: cumulative vs. non-cumulative',
+      concept:
+        'Some leases cap the yearly increase in controllable expenses (taxes and insurance are usually excluded). Non-cumulative: each year may rise at most the cap over the PRIOR year’s recoverable amount. Cumulative: each year may reach the base amount grown at the cap rate, so increases not used in a quiet year carry forward. Lease wording varies; this example uses those two definitions.',
+      given: [
+        { name: 'base', label: 'Controllable expenses, year 1', value: 100000, format: 'usd' },
+        { name: 'cap', label: 'Annual cap on increases', value: 0.05, format: 'pct' },
+        { name: 'actual_two', label: 'Actual controllable expenses, year 2', value: 103000, format: 'usd' },
+        { name: 'actual_three', label: 'Actual controllable expenses, year 3', value: 112000, format: 'usd' },
+      ],
+      steps: [
+        { name: 'non_cum_two', label: 'Non-cumulative cap: recoverable in year 2', formula: '=MIN(actual_two,base*(1+cap))', format: 'usd' },
+        { name: 'non_cum_three', label: 'Non-cumulative cap: recoverable in year 3', formula: '=MIN(actual_three,non_cum_two*(1+cap))', format: 'usd' },
+        { name: 'cum_two', label: 'Cumulative cap: recoverable in year 2', formula: '=MIN(actual_two,base*(1+cap))', format: 'usd' },
+        { name: 'cum_three', label: 'Cumulative cap: recoverable in year 3', formula: '=MIN(actual_three,base*(1+cap)^2)', format: 'usd' },
+      ],
+      note: 'Year 2 used only 3% of the 5% allowed. The cumulative cap carries the unused 2% into year 3; the non-cumulative cap does not.',
+    },
+    {
+      id: 'argus-ex-admin-fee',
+      title: 'Administrative fee on recoveries, and the share denominator',
+      concept:
+        'Many leases add an administrative (management) fee to recovered expenses, often only to common area maintenance (CAM) and not to taxes or insurance. The pro rata share uses whatever denominator the lease names: total building area is the usual one; a leased-area denominator shifts the vacant space’s share onto tenants and needs explicit lease language.',
+      given: [
+        { name: 'building_sf', label: 'Building rentable area (SF)', value: 60000, format: 'int' },
+        { name: 'leased_sf', label: 'Leased area (SF)', value: 51000, format: 'int' },
+        { name: 'tenant_sf', label: 'Tenant rentable area (SF)', value: 9000, format: 'int' },
+        { name: 'cam', label: 'Common area maintenance', value: 420000, format: 'usd' },
+        { name: 'taxes', label: 'Real estate taxes', value: 300000, format: 'usd' },
+        { name: 'insurance', label: 'Insurance', value: 60000, format: 'usd' },
+        { name: 'admin', label: 'Administrative fee, on CAM only', value: 0.1, format: 'pct' },
+      ],
+      steps: [
+        { name: 'share', label: 'Pro rata share (building area)', formula: '=tenant_sf/building_sf', format: 'pct1' },
+        { name: 'recovery', label: 'Recovery with the admin fee on CAM', formula: '=share*(cam*(1+admin)+taxes+insurance)', format: 'usd' },
+        { name: 'share_leased', label: 'Share if the lease used leased area', formula: '=tenant_sf/leased_sf', format: 'pct1' },
+        { name: 'recovery_leased', label: 'Recovery on a leased-area share', formula: '=share_leased*(cam*(1+admin)+taxes+insurance)', format: 'usd' },
+      ],
+    },
+    {
       id: 'argus-ex-gross-up',
       title: 'Grossing up variable expenses',
       concept:
@@ -174,6 +214,28 @@ export const SPEC: SpecData = {
         { name: 'ner', label: 'Net effective rent ($/SF/yr)', formula: '=(payable-ti-lc)/term_yrs', format: 'usd2' },
         { name: 'ner_share', label: 'NER as a share of face rent', formula: '=ner/rent', format: 'pct1' },
       ],
+    },
+    {
+      id: 'argus-ex-discounted-ner',
+      title: 'Discounted net effective rent',
+      concept:
+        'The discounted NER is the level annual rent with the same present value as the landlord’s actual lease cash flows. Take the PV of the rent (less free rent) minus the TI and commission paid up front, then turn it into a level payment with PMT. Conventions here: annual cash flows at the end of each year; free rent in year 1; TI and commission paid at signing.',
+      given: [
+        { name: 'rent', label: 'Face rent ($/SF/yr, flat)', value: 36, format: 'usd2' },
+        { name: 'term_yrs', label: 'Term (years)', value: 5, format: 'int' },
+        { name: 'free_mo', label: 'Free rent in year 1 (months)', value: 4, format: 'int' },
+        { name: 'ti', label: 'Tenant improvement allowance ($/SF)', value: 40, format: 'usd2' },
+        { name: 'lc_pct', label: 'Leasing commission (% of rent payable)', value: 0.06, format: 'pct' },
+        { name: 'disc', label: 'Discount rate (annual)', value: 0.08, format: 'pct' },
+      ],
+      steps: [
+        { name: 'lc', label: 'Leasing commission ($/SF)', formula: '=lc_pct*(rent*term_yrs-rent*free_mo/12)', format: 'usd2' },
+        { name: 'pv_rent', label: 'PV of rent received ($/SF)', formula: '=NPV(disc,rent*(12-free_mo)/12,rent,rent,rent,rent)', format: 'usd2' },
+        { name: 'pv_net', label: 'PV after TI and commission ($/SF)', formula: '=pv_rent-ti-lc', format: 'usd2' },
+        { name: 'ner_disc', label: 'Discounted NER ($/SF/yr)', formula: '=PMT(disc,term_yrs,-pv_net)', format: 'usd2' },
+        { name: 'ner_simple', label: 'Undiscounted NER, for comparison', formula: '=(rent*term_yrs-rent*free_mo/12-ti-lc)/term_yrs', format: 'usd2' },
+      ],
+      note: 'Discounting lowers the NER because the landlord pays the TI and commission now and collects the rent later.',
     },
     {
       id: 'argus-ex-mla',
@@ -297,7 +359,7 @@ export const SPEC: SpecData = {
   chunks: [
     { title: 'Chunk 0: seeds (done)', items: 2, scope: 'argus-recoveries-grid-three-structures, argus-baserent-numeric-escalated-year' },
     { title: 'Chunk 1 (done 2026-11-21)', items: 16, scope: 'argus-rentroll (8) and argus-baserent (8 more)' },
-    { title: 'Chunk 2', items: 18, scope: 'argus-recoveries (10 more) and argus-concessions (8)' },
+    { title: 'Chunk 2 (done 2026-11-21)', items: 18, scope: 'argus-recoveries (10 more) and argus-concessions (8)' },
     { title: 'Chunk 3', items: 18, scope: 'argus-mla (11) and argus-vacancy (7)' },
     { title: 'Chunk 4 (done 2026-11-14, built first)', items: 9, scope: 'The lease engine, the simulator component and the leasesim type (section 13); argus-simulator (6) and the first 3 of argus-reports' },
     { title: 'Chunk 5', items: 7, scope: 'argus-reports (6 more) and the capstone argus-case (1); set status to built' },
