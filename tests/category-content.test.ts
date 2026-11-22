@@ -139,6 +139,13 @@ describe('category content: schema and bookkeeping', () => {
     }
   });
 
+  it('document review titles contain no {placeholders}: only the lines are filled in', () => {
+    for (const item of CATEGORY_ITEMS) {
+      if (item.type !== 'docreview') continue;
+      expect(/[{}]/.test(item.document.title), `${item.id}: document title "${item.document.title}"`).toBe(false);
+    }
+  });
+
   it('titles are not duplicated within a category', () => {
     const seen = new Set<string>();
     for (const item of CATEGORY_ITEMS) {

@@ -209,7 +209,7 @@ export const SPEC: SpecData = {
         'VERIFICATION_LOG.md with 15 rules checked at primary sources; entitlements-zoning (8 more, all hypothetical), entitlements-approvals (6: 5 verified, 1 general), entitlements-ceqa (5, all verified)',
     },
     {
-      title: 'Chunk 2',
+      title: 'Chunk 2 (done 2026-11-21)',
       items: 19,
       scope:
         'Re-verify the log (City of San Diego PDFs: read them as section 11 describes); entitlements-state-law (8), entitlements-local (6), entitlements-risk (4 more), mini-case entitlements-case (1); set status to built',

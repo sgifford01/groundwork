@@ -4,7 +4,7 @@
 |---|---|
 | Tier | MEDIUM: 40 questions, two difficulty levels (1 Foundations, 2 Applied), one mini-case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built (both `noLegalClaim`) |
-| Status now | `in-progress`: Chunk 1 built 2026-11-15 (21 of 40). `VERIFICATION_LOG.md` lists 15 rules checked at primary sources; 10 of the 19 new questions rely on them, the other 9 are hypothetical arithmetic or general concepts |
+| Status now | `built` (40 of 40). Chunk 1 built 2026-11-15; chunk 2 built 2026-11-21 after re-checking every chunk 1 rule. `VERIFICATION_LOG.md` lists 30 rules checked at primary sources (California statutes and regulations, the City of San Diego's Municipal Code, Information Bulletin 532 and its FY 2027 fee schedule); 25 questions carry `verifiedAsOf` + `sourceUrl`, the other 15 are hypothetical or illustrative arithmetic and general concepts |
 | Build with | **Opus 5.5, high effort**, with web access to official sources |
 | Legal verification | **REQUIRED** (`needsLegalVerification: true`) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -412,7 +412,7 @@ None. This category uses the existing types, including `docreview` and `judgment
 |---|---:|---|
 | Chunk 0: seeds (done) | 2 | entitlements-zoning-grid-capacity, entitlements-risk-numeric-expected-carry (both noLegalClaim) |
 | Chunk 1 (done 2026-11-15) | 19 | VERIFICATION_LOG.md with 15 rules checked at primary sources; entitlements-zoning (8 more, all hypothetical), entitlements-approvals (6: 5 verified, 1 general), entitlements-ceqa (5, all verified) |
-| Chunk 2 | 19 | Re-verify the log (City of San Diego PDFs: read them as section 11 describes); entitlements-state-law (8), entitlements-local (6), entitlements-risk (4 more), mini-case entitlements-case (1); set status to built |
+| Chunk 2 (done 2026-11-21) | 19 | Re-verify the log (City of San Diego PDFs: read them as section 11 describes); entitlements-state-law (8), entitlements-local (6), entitlements-risk (4 more), mini-case entitlements-case (1); set status to built |
 | **Total** | **40** | |
 <!-- CHUNKS:END -->
 

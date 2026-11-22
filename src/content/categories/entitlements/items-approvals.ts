@@ -7,7 +7,7 @@
  */
 import { categoryItems } from '../define';
 
-const CHECKED = '2026-11-15';
+const CHECKED = '2026-11-21';
 const PRC_21080 = 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PRC&sectionNum=21080.';
 const PRC_21152 = 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PRC&sectionNum=21152.';
 const GOV_66498_1 = 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=66498.1.';
