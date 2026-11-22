@@ -90,6 +90,71 @@ export const SPEC: SpecData = {
       ],
     },
     {
+      id: 'argus-ex-rent-roll',
+      title: 'Rent roll summary: occupancy, weighted average rent and WALT',
+      concept:
+        'Occupancy is leased area over total area. Weighted average rent is total annual rent over leased area (a vacant suite’s asking rent is not rent). WALT is the remaining lease term weighted by area, or by rent; leases run to the end of their expiry year, so remaining years = expiry year - current year + 1.',
+      given: [
+        { name: 'sf_a', label: 'Suite A area (SF)', value: 12000, format: 'int' },
+        { name: 'rent_a', label: 'Suite A rent ($/SF/yr)', value: 40, format: 'usd2' },
+        { name: 'yrs_a', label: 'Suite A years remaining', value: 2, format: 'int' },
+        { name: 'sf_b', label: 'Suite B area (SF)', value: 6000, format: 'int' },
+        { name: 'rent_b', label: 'Suite B rent ($/SF/yr)', value: 44, format: 'usd2' },
+        { name: 'yrs_b', label: 'Suite B years remaining', value: 5, format: 'int' },
+        { name: 'sf_c', label: 'Suite C area (SF)', value: 2000, format: 'int' },
+        { name: 'rent_c', label: 'Suite C rent ($/SF/yr)', value: 48, format: 'usd2' },
+        { name: 'yrs_c', label: 'Suite C years remaining', value: 7, format: 'int' },
+        { name: 'vacant_sf', label: 'Vacant suite (SF)', value: 5000, format: 'int' },
+      ],
+      steps: [
+        { name: 'leased', label: 'Leased area (SF)', formula: '=sf_a+sf_b+sf_c', format: 'int' },
+        { name: 'occupancy', label: 'Occupancy by area', formula: '=leased/(leased+vacant_sf)', format: 'pct1' },
+        { name: 'total_rent', label: 'Total annual rent', formula: '=sf_a*rent_a+sf_b*rent_b+sf_c*rent_c', format: 'usd' },
+        { name: 'avg_rent', label: 'Weighted average rent ($/SF/yr)', formula: '=total_rent/leased', format: 'usd2' },
+        { name: 'walt_sf', label: 'WALT by area (years)', formula: '=(sf_a*yrs_a+sf_b*yrs_b+sf_c*yrs_c)/leased', format: 'num2' },
+        { name: 'walt_rent', label: 'WALT by rent (years)', formula: '=(sf_a*rent_a*yrs_a+sf_b*rent_b*yrs_b+sf_c*rent_c*yrs_c)/total_rent', format: 'num2' },
+      ],
+      note: 'WALT by rent is longer here because the longer leases pay more per SF. The two measures differ whenever rent and remaining term move together.',
+    },
+    {
+      id: 'argus-ex-cpi',
+      title: 'CPI escalations with a floor and a cap',
+      concept:
+        'The escalation applied each year is CPI, but never below the floor or above the cap: MIN(cap, MAX(floor, CPI)). Each year escalates the previous year’s rent. The CPI figures here are invented.',
+      given: [
+        { name: 'rent', label: 'Year-1 base rent ($/SF/yr)', value: 40, format: 'usd2' },
+        { name: 'floor', label: 'Floor', value: 0.025, format: 'pct1' },
+        { name: 'cap', label: 'Cap', value: 0.05, format: 'pct1' },
+        { name: 'cpi_low', label: 'CPI before year 2 (illustrative)', value: 0.014, format: 'pct1' },
+        { name: 'cpi_mid', label: 'CPI before year 3 (illustrative)', value: 0.031, format: 'pct1' },
+        { name: 'cpi_high', label: 'CPI before year 4 (illustrative)', value: 0.062, format: 'pct1' },
+      ],
+      steps: [
+        { name: 'esc_two', label: 'Escalation applied in year 2', formula: '=MIN(cap,MAX(floor,cpi_low))', format: 'pct1' },
+        { name: 'esc_three', label: 'Escalation applied in year 3', formula: '=MIN(cap,MAX(floor,cpi_mid))', format: 'pct1' },
+        { name: 'esc_four', label: 'Escalation applied in year 4', formula: '=MIN(cap,MAX(floor,cpi_high))', format: 'pct1' },
+        { name: 'rent_four', label: 'Rent in year 4 ($/SF/yr)', formula: '=rent*(1+esc_two)*(1+esc_three)*(1+esc_four)', format: 'usd2' },
+      ],
+      note: 'The floor lifts the low year to 2.5% and the cap trims the high year to 5.0%.',
+    },
+    {
+      id: 'argus-ex-calendar-year',
+      title: 'Calendar-year rent from a lease that starts mid-year',
+      concept:
+        'Lease years run from the commencement date; reports usually run by calendar year. A lease starting on 1 April has its first escalation on the next 1 April, so the following calendar year has three months at the old rent and nine at the new.',
+      given: [
+        { name: 'tenant_sf', label: 'Tenant area (SF)', value: 10000, format: 'int' },
+        { name: 'rent', label: 'Lease year 1 rent ($/SF/yr)', value: 42, format: 'usd2' },
+        { name: 'step', label: 'Escalation on each anniversary', value: 0.03, format: 'pct1' },
+        { name: 'start_month', label: 'Commencement month (April = 4)', value: 4, format: 'int' },
+      ],
+      steps: [
+        { name: 'months_old', label: 'Months of the next calendar year at lease year 1 rent', formula: '=start_month-1', format: 'int' },
+        { name: 'months_new', label: 'Months at lease year 2 rent', formula: '=12-months_old', format: 'int' },
+        { name: 'calendar_rent', label: 'Base rent for that calendar year', formula: '=tenant_sf*rent*(months_old+months_new*(1+step))/12', format: 'usd' },
+      ],
+    },
+    {
       id: 'argus-ex-ner',
       title: 'Free rent, TI, commissions and net effective rent',
       concept:
@@ -231,7 +296,7 @@ export const SPEC: SpecData = {
   },
   chunks: [
     { title: 'Chunk 0: seeds (done)', items: 2, scope: 'argus-recoveries-grid-three-structures, argus-baserent-numeric-escalated-year' },
-    { title: 'Chunk 1', items: 16, scope: 'argus-rentroll (8) and argus-baserent (8 more)' },
+    { title: 'Chunk 1 (done 2026-11-21)', items: 16, scope: 'argus-rentroll (8) and argus-baserent (8 more)' },
     { title: 'Chunk 2', items: 18, scope: 'argus-recoveries (10 more) and argus-concessions (8)' },
     { title: 'Chunk 3', items: 18, scope: 'argus-mla (11) and argus-vacancy (7)' },
     { title: 'Chunk 4 (done 2026-11-14, built first)', items: 9, scope: 'The lease engine, the simulator component and the leasesim type (section 13); argus-simulator (6) and the first 3 of argus-reports' },
