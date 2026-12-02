@@ -97,4 +97,18 @@ export interface Lesson {
   pitfalls?: string[];
   /** Entries in the Functions guide worth opening next. */
   functions?: string[];
+  /**
+   * Where the rules stated in the lesson were checked (required for categories that need legal
+   * verification). Only state a law, fee or official figure that a source here confirms.
+   */
+  sources?: LessonSource[];
+  /** In a category that needs legal verification: the lesson states no real-world rule (hypothetical standards only). */
+  noLegalClaim?: boolean;
+}
+
+export interface LessonSource {
+  label: string;
+  url: string;
+  /** YYYY-MM-DD */
+  verifiedAsOf: string;
 }

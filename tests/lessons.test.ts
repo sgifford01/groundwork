@@ -24,7 +24,7 @@ vi.hoisted(() => {
     Object.defineProperty(globalThis, 'window', { value: { localStorage: storage }, configurable: true, writable: true });
 });
 import { ALL_ITEMS, EVERY_ITEM } from '../src/content';
-import { CATEGORY_TOPICS } from '../src/content/categories/registry';
+import { CATEGORIES, CATEGORY_TOPICS, categoryTopic } from '../src/content/categories/registry';
 import { fnByName } from '../src/content/functions';
 import { cellsIn } from '../src/content/lessons/helpers';
 import { evaluateExample, isFormulaCell } from '../src/content/lessons/evaluate';
@@ -91,6 +91,26 @@ describe('lessons: structure', () => {
     for (const t of TOPICS) {
       if (t.id === 'cap-cases') continue;
       expect(CORE_LESSONS.some((l) => l.topics?.includes(t.id)), `topic ${t.id} has no lesson`).toBe(true);
+    }
+  });
+
+  it('gives every category question a lesson, except the capstone cases', () => {
+    for (const item of EVERY_ITEM) {
+      if (item.category === 'excel-proforma' || item.topic.endsWith('-case')) continue;
+      expect(lessonFor(item), `${item.id} (${item.topic})`).toBeDefined();
+    }
+  });
+
+  it('lessons in categories that need legal verification cite dated sources, or state no real-world rule', () => {
+    const legal = new Set(CATEGORIES.filter((c) => c.needsLegalVerification).map((c) => c.slug));
+    for (const l of LESSONS) {
+      for (const src of l.sources ?? []) {
+        expect(src.url, `${l.id}: ${src.label}`).toMatch(/^https:\/\//);
+        expect(src.verifiedAsOf, `${l.id}: ${src.label}`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(src.label.length, l.id).toBeGreaterThan(5);
+      }
+      const slug = l.topics?.map((t) => categoryTopic(t)?.category).find(Boolean);
+      if (slug && legal.has(slug)) expect((l.sources?.length ?? 0) > 0 || l.noLegalClaim === true, l.id).toBe(true);
     }
   });
 

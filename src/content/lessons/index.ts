@@ -5,17 +5,30 @@
  * Learn page lists lessons in this order: the Excel course by level, then the shortcut lessons.
  */
 import type { Item } from '../schema';
+import { ACQUISITIONS_LESSONS } from './acquisitions';
+import { ARGUS_LESSONS } from './argus';
 import { L0_LESSONS } from './core-l0';
+import { ENTITLEMENTS_LESSONS } from './entitlements';
 import { L1_L2_LESSONS } from './core-l1-l2';
 import { L3_L5_LESSONS } from './core-l3-l5';
+import { PLAN_READING_LESSONS } from './plan-reading';
 import { SHORTCUT_LESSONS } from './shortcuts';
+import { STARTED_CATEGORY_LESSONS } from './started-categories';
 import type { Lesson } from './types';
 
-export type { Lesson, LessonExample, LessonShortcut, Practice, PracticeCheck, PracticeTask } from './types';
+export type { Lesson, LessonExample, LessonShortcut, LessonSource, Practice, PracticeCheck, PracticeTask } from './types';
 
 export const CORE_LESSONS: Lesson[] = [...L0_LESSONS, ...L1_L2_LESSONS, ...L3_L5_LESSONS];
 export { SHORTCUT_LESSONS };
-export const LESSONS: Lesson[] = [...CORE_LESSONS, ...SHORTCUT_LESSONS];
+/** Lessons for category subtopics, one file per category; the Learn page groups them by category. */
+export const CATEGORY_LESSONS: Lesson[] = [
+  ...ARGUS_LESSONS,
+  ...PLAN_READING_LESSONS,
+  ...ENTITLEMENTS_LESSONS,
+  ...ACQUISITIONS_LESSONS,
+  ...STARTED_CATEGORY_LESSONS,
+];
+export const LESSONS: Lesson[] = [...CORE_LESSONS, ...SHORTCUT_LESSONS, ...CATEGORY_LESSONS];
 
 const BY_ID = new Map(LESSONS.map((l) => [l.id, l]));
 const BY_ITEM = new Map<string, Lesson>();

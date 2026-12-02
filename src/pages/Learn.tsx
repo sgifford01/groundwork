@@ -7,7 +7,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { LessonView } from '../components/lessons/LessonView';
 import { practiceClock } from '../components/lessons/ShortcutPractice';
 import { EVERY_ITEM } from '../content';
-import { categoryBySlug, categoryTopic } from '../content/categories/registry';
+import { CATEGORIES, categoryBySlug, categoryTopic } from '../content/categories/registry';
 import { CORE_LESSONS, itemsForLesson, lessonById, LESSONS, SHORTCUT_LESSONS, type Lesson } from '../content/lessons';
 import { ALL_TYPE_LABELS } from '../content/schema';
 import { LEVELS, topicById } from '../content/topics';
@@ -47,16 +47,11 @@ function groupsOfLessons(): { title: string; lessons: Lesson[] }[] {
   const groups = LEVELS.filter((l) => l.level <= 5)
     .map((l) => ({ title: `Level ${l.level}: ${l.name}`, lessons: CORE_LESSONS.filter((x) => levelOf(x) === l.level) }))
     .filter((g) => g.lessons.length > 0);
-  const byCategory = new Map<string, Lesson[]>();
-  for (const l of LESSONS) {
-    const cat = categoryOf(l);
-    if (cat) byCategory.set(cat, [...(byCategory.get(cat) ?? []), l]);
-  }
-  return [
-    ...groups,
-    { title: 'Keyboard shortcuts', lessons: SHORTCUT_LESSONS },
-    ...[...byCategory].map(([title, lessons]) => ({ title, lessons })),
-  ];
+  // category lessons, grouped and ordered as the categories are in the registry
+  const byCategory = CATEGORIES.map((c) => ({ title: c.title, lessons: LESSONS.filter((l) => categoryOf(l) === c.title) })).filter(
+    (g) => g.lessons.length > 0,
+  );
+  return [...groups, { title: 'Keyboard shortcuts', lessons: SHORTCUT_LESSONS }, ...byCategory];
 }
 
 export function Learn() {

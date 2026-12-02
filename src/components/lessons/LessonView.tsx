@@ -136,6 +136,23 @@ export function LessonView({
         </div>
       )}
 
+      {lesson.sources && lesson.sources.length > 0 && (
+        <div className="lesson-sources">
+          <h3>Sources</h3>
+          <ul>
+            {lesson.sources.map((src) => (
+              <li key={src.url + src.label}>
+                <a href={src.url} target="_blank" rel="noreferrer">
+                  {src.label}
+                </a>{' '}
+                <span className="muted small">(checked {src.verifiedAsOf})</span>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">Rules and fees change, so confirm them before relying on them. Nothing here is legal advice.</p>
+        </div>
+      )}
+
       {lesson.functions && lesson.functions.length > 0 && (
         <div className="row lesson-fns">
           <span className="muted small">In the Functions guide:</span>
