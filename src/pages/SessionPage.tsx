@@ -230,6 +230,7 @@ export function SessionPage() {
           onSkip={advance}
           onResult={session.addResult}
           nextLabel={session.index + 1 >= total ? 'Finish' : 'Next'}
+          lessons={session.kind !== 'placement'}
         />
       </div>
     </div>

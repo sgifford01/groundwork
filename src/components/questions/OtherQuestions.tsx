@@ -623,7 +623,7 @@ export function GoNoGoQuestion({ item, seed, graded, onGraded }: QuestionProps<G
 // ---------------------------------------------------------------------------
 // Shortcut drill: press the keys, against the clock
 // ---------------------------------------------------------------------------
-function Keys({ combo }: { combo: string }) {
+export function Keys({ combo }: { combo: string }) {
   const seq = combo.split(',').map((s) => s.trim());
   return (
     <span className="keys">

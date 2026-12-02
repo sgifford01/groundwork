@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { HashRouter, Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { CORE_CATEGORY } from './content/categories/registry';
 import { EVERY_ITEM } from './content';
 import { dueItems } from './learn/session';
 import { CategoryPage } from './pages/CategoryPage';
 import { Home } from './pages/Home';
 import { Functions } from './pages/Functions';
+import { Learn, LessonPage } from './pages/Learn';
 import { ItemPage, Library } from './pages/Library';
 import { Mistakes } from './pages/Mistakes';
 import { Practice } from './pages/Practice';
@@ -57,8 +58,19 @@ const ICONS = {
   play: 'M7 4l13 8-13 8z',
   book: 'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  learn: 'M9 18h6M10 22h4M12 2a7 7 0 00-4 12.74V17h8v-2.26A7 7 0 0012 2z',
   gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.3l2-1.5-2-3.4-2.3.9a7 7 0 00-2.2-1.3L14 3h-4l-.4 2.4a7 7 0 00-2.2 1.3l-2.3-.9-2 3.4 2 1.5a7 7 0 000 2.6l-2 1.5 2 3.4 2.3-.9a7 7 0 002.2 1.3L10 21h4l.4-2.4a7 7 0 002.2-1.3l2.3.9 2-3.4-2-1.5c.1-.4.1-.9.1-1.3z',
 };
+
+/** "Learn" holds the lessons and the Functions guide, so it is lit on both. */
+function LearnNavLink() {
+  const { pathname } = useLocation();
+  return (
+    <NavLink to="/learn" className={({ isActive }) => (isActive || pathname.startsWith('/functions') ? 'active' : '')}>
+      <Icon d={ICONS.learn} /> Learn
+    </NavLink>
+  );
+}
 
 export function App() {
   useTheme();
@@ -84,12 +96,7 @@ export function App() {
           <NavLink to="/library">
             <Icon d={ICONS.book} /> Library
           </NavLink>
-          <NavLink to="/functions">
-            <span className="nav-fx" aria-hidden="true">
-              fx
-            </span>{' '}
-            Functions
-          </NavLink>
+          <LearnNavLink />
           <NavLink to="/mistakes">
             <Icon d={ICONS.flag} /> Mistakes
           </NavLink>
@@ -111,6 +118,8 @@ export function App() {
             <Route path="/session" element={<SessionPage />} />
             <Route path="/library" element={<Library />} />
             <Route path="/item/:id" element={<ItemPage />} />
+            <Route path="/learn" element={<Learn />} />
+            <Route path="/learn/:id" element={<LessonPage />} />
             <Route path="/functions" element={<Functions />} />
             <Route path="/functions/:name" element={<Functions />} />
             <Route path="/mistakes" element={<Mistakes />} />

@@ -13,7 +13,7 @@ import { isLevelUnlocked, levelHasContent, levelMastery, topicMastery, UNLOCK_AT
 import { describeInterval, type CardState } from '../learn/sm2';
 import { useProgress } from '../store/progress';
 
-function ItemState({ card, now }: { card: CardState | undefined; now: number }) {
+export function ItemState({ card, now }: { card: CardState | undefined; now: number }) {
   if (!card || card.seen === 0) {
     return (
       <span className="state">

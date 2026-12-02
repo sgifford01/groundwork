@@ -2,14 +2,23 @@
  * Runs one question from start to finish: shows it, records the graded result
  * (spaced-repetition card + attempt log), then offers "Next". An optional
  * second action (for example "Try again") sits to the left of it.
+ *
+ * Learn first: the first time a question comes up whose lesson has not been read, the lesson is shown
+ * instead, with a "Start the question" button. After that the lesson sits in a "Review the lesson"
+ * panel above the question. Whether a lesson has been read is kept in the lessons store
+ * (src/store/lessons.ts), never in the saved progress.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ALL_TYPE_LABELS, type Item, type ItemType } from '../content/schema';
 import { CATEGORY_LEVELS, categoryBySlug, CORE_CATEGORY } from '../content/categories/registry';
+import { lessonFor } from '../content/lessons';
 import { LEVELS } from '../content/topics';
 import { topicLabel } from '../learn/category';
 import { describeInterval, type CardState } from '../learn/sm2';
+import { useLessons } from '../store/lessons';
 import { useProgress } from '../store/progress';
+import { LessonView } from './lessons/LessonView';
 import type { Outcome } from './questions/common';
 import { DocReviewQuestion, JudgmentQuestion, PlanQuestion } from './questions/CategoryQuestions';
 import { GridQuestion } from './questions/GridQuestion';
@@ -45,6 +54,7 @@ export function ItemRunner({
   secondary,
   onSkip,
   onResult,
+  lessons = true,
 }: {
   item: Item;
   seed: number;
@@ -54,11 +64,29 @@ export function ItemRunner({
   secondary?: { label: string; onClick: () => void };
   onSkip?: () => void;
   onResult?: (r: RunnerResult) => void;
+  /** Offer the question's lesson (false in the placement quiz, which measures what you already know). */
+  lessons?: boolean;
 }) {
   const record = useProgress((s) => s.record);
   const [done, setDone] = useState<{ card: CardState; outcome: Outcome } | null>(null);
   const started = useRef(Date.now());
   const nextRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const lesson = lessons ? lessonFor(item) : undefined;
+  const markRead = useLessons((s) => s.markRead);
+  const [learnFirst, setLearnFirst] = useState(() => {
+    const st = useLessons.getState();
+    return !!lesson && st.autoShow && !st.read[lesson.id];
+  });
+  const [peekOpen, setPeekOpen] = useState(false);
+
+  const startQuestion = () => {
+    if (lesson) markRead(lesson.id);
+    started.current = Date.now(); // reading time is not answer time
+    setLearnFirst(false);
+    requestAnimationFrame(() => rootRef.current?.scrollIntoView({ block: 'start' }));
+  };
 
   const onGraded = useCallback(
     (outcome: Outcome) => {
@@ -103,17 +131,60 @@ export function ItemRunner({
   const isCore = item.category === CORE_CATEGORY;
   const levelName = isCore ? LEVELS.find((l) => l.level === item.level)?.name : CATEGORY_LEVELS[item.level];
 
-  return (
-    <div className="q">
-      <div className="q-head">
-        <span className="chip accent">{isCore ? `L${item.level}` : (categoryBySlug(item.category)?.title ?? item.category)}</span>
-        <span className="chip">{topicLabel(item.topic)}</span>
-        <span className="chip">{ALL_TYPE_LABELS[item.type]}</span>
-        <span className="q-title">{item.title}</span>
-        <span className="muted small" style={{ marginLeft: 'auto' }}>
-          {levelName}
-        </span>
+  const head = (
+    <div className="q-head">
+      <span className="chip accent">{isCore ? `L${item.level}` : (categoryBySlug(item.category)?.title ?? item.category)}</span>
+      <span className="chip">{topicLabel(item.topic)}</span>
+      <span className="chip">{ALL_TYPE_LABELS[item.type]}</span>
+      <span className="q-title">{item.title}</span>
+      <span className="muted small" style={{ marginLeft: 'auto' }}>
+        {levelName}
+      </span>
+    </div>
+  );
+
+  if (lesson && learnFirst) {
+    return (
+      <div className="q" ref={rootRef}>
+        {head}
+        <section className="learn-first" aria-label={`Lesson: ${lesson.title}`}>
+          <div className="learn-first-head">
+            <span className="chip accent">Learn first</span>
+            <h2>{lesson.title}</h2>
+            <span className="muted small">{lesson.minutes} min read</span>
+            <button type="button" className="btn ghost small" onClick={startQuestion}>
+              Skip the lesson
+            </button>
+          </div>
+          <LessonView lesson={lesson} practice="button" />
+          <div className="learn-first-foot">
+            <span className="muted small">The lesson stays one click away above the question, and on the Learn page.</span>
+            <button type="button" className="btn primary big" onClick={startQuestion}>
+              Start the question
+            </button>
+          </div>
+        </section>
       </div>
+    );
+  }
+
+  return (
+    <div className="q" ref={rootRef}>
+      {head}
+
+      {lesson && (
+        <details className="lesson-peek" onToggle={(e) => setPeekOpen(e.currentTarget.open)}>
+          <summary>
+            Review the lesson: <strong>{lesson.title}</strong> <span className="muted small">({lesson.minutes} min)</span>
+          </summary>
+          {peekOpen && (
+            <div className="lesson-peek-body">
+              <LessonView lesson={lesson} practice="none" />
+              <Link to={`/learn/${lesson.id}`}>Open the full lesson</Link>
+            </div>
+          )}
+        </details>
+      )}
 
       {item.type === 'flashcard' && <FlashcardQuestion item={item} seed={seed} graded={graded} onGraded={onGraded} />}
       {item.type === 'mcq' && <McqQuestion item={item} seed={seed} graded={graded} onGraded={onGraded} />}

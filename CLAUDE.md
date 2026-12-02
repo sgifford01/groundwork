@@ -75,24 +75,29 @@ src/
                index.ts (ALL_ITEMS = core; CATEGORY_ITEMS; EVERY_ITEM; itemsOfCategory)
                categories/registry.ts (THE category list), categories/index.ts (collects items*.ts automatically),
                categories/specs.ts (spec rendering), categories/<slug>/{BUILD_SPEC.md, spec-data.ts, items*.ts}
+               lessons/ (the short reads before questions: types.ts, index.ts, core-l0.ts, core-l1-l2.ts, core-l3-l5.ts,
+               shortcuts.ts with the two practice sheets, gridKeys.ts, helpers.ts, evaluate.ts)
   plans/       generated drawings: model.ts, draw.ts (symbols), sets.ts (the list of plan sets);
                mfDoubleLoaded.ts (apartments, eight sheets), retailStrip.ts, officeFloor.ts, podium.ts
   leases/      engine.ts: the lease engine (rent roll + market leasing assumptions -> lease-by-lease cash flow)
   learn/       sm2.ts (spaced repetition), mastery.ts, session.ts (session builder), placement.ts, stats.ts,
-               category.ts (per-category progress, due everywhere, status rows), start.ts (starts sessions; `category` option)
-  store/       progress.ts (localStorage), backup.ts (export/import), session.ts
+               category.ts (per-category progress, due everywhere, status rows), start.ts (starts sessions; `category` option),
+               practice.ts (the rules of a shortcut practice sheet: when a step is done, what a skipped step leaves)
+  store/       progress.ts (localStorage), backup.ts (export/import), session.ts, lessons.ts (lessons read + practice bests)
   xlsx/        taskFile.ts (write a task as .xlsx, read a completed one back)
   components/  grid/Grid.tsx (the spreadsheet), questions/* (one component per type), ItemRunner.tsx, charts.tsx,
                FormulaAssist.tsx (the as-you-type help popup, shared by the grid, the formula box and the guide)
                plan/PlanViewer.tsx (pan, zoom, measure, hotspots), leases/LeaseSimulator.tsx, questions/CategoryQuestions.tsx,
-               questions/LeaseQuestion.tsx, questions/PlanGridQuestion.tsx, CategoryBits.tsx
+               questions/LeaseQuestion.tsx, questions/PlanGridQuestion.tsx, CategoryBits.tsx,
+               lessons/{LessonView, LessonSheet, ShortcutPractice}.tsx
   pages/       Home (category tiles), CategoryPage (landing page; shows Dashboard for the core), Dashboard (core),
-               Practice, SessionPage, Library, Functions, Mistakes, Settings
+               Practice, SessionPage, Library, Learn (lessons; the Functions guide sits under it), Functions, Mistakes, Settings
 scripts/       run.mjs (runs a TS script through Vite), category-status.ts, sync-specs.ts
 docs/          BUILDING_CATEGORIES.md (the builder workflow, checklist and common mistakes)
 tests/         PROTECTED: content, grader, finance (+ finance.ts), engine, learn, xlsx, coverage, functions
                category system: category-content (every category question), categories (registry, specs, sessions), plans, leases,
-               argus-capstone (the ARGUS capstone reconciles with the lease engine)
+               argus-capstone (the ARGUS capstone reconciles with the lease engine),
+               lessons (lesson coverage, examples, shortcut keys, practice rules, the lessons store)
 ```
 
 ## Non-negotiable content rules (core and categories)
@@ -194,6 +199,20 @@ To add a function: add an entry with `name`, `category`, `summary`, `detail`, `a
 - `related` names must exist in the catalog.
 - Practice links on the guide come from item `tags`: tag a question with the function name (e.g. `'SUMIFS'`) to list it there.
 
+## Lessons: learn first, then practise (`src/content/lessons/`)
+
+A lesson is a short read (2 to 4 minutes) that comes before the questions it covers: a goal, one to four short paragraphs, key ideas, worked examples on live mini sheets, the usual mistakes and links into the Functions guide. Shortcut lessons add a table of keys (Mac, Windows, and whether it works in this app) and, for two of them, a practice sheet.
+
+- **Which questions:** `items: [...]` (one question, wins) or `topics: [...]` (a core topic id or a category subtopic id). `lessonFor(item)` picks it. Every core topic in Levels 0 to 5 has one; each of the five shortcut drills has its own. Categories have none yet: add a file per category (for example `lessons/argus.ts`, `topics: ['<subtopic id>']`) and add it to `LESSONS` in `lessons/index.ts`; the Learn page groups it under the category by itself.
+- **Learn first** (`ItemRunner.tsx`): the first time a question comes up whose lesson has not been read, the lesson is shown instead, with "Start the question" and "Skip the lesson" (both mark it read; reading time is not counted as answer time). After that, "Review the lesson" folds out above the question. The placement quiz passes `lessons={false}`. The Learn page has a switch to stop lessons appearing on their own.
+- **Storage:** what has been read, the practice bests and that switch live in their own localStorage key, `groundwork/lessons/v1` (`store/lessons.ts`). They never touch the saved progress (`pro-forma-gym/v1`); losing them only means a lesson is offered again.
+- **Worked examples** (`LessonExample`): `cells` holds labels, numbers (blue inputs) and formulas (black, computed live by the engine, never typed in). Use the helpers in `lessons/helpers.ts` (`fmt`, `right`, `downFrom`, `blockFrom`, `row`, `column`) so filled formulas really are filled. The `note` says what to notice in words: every number in a note must also appear in the sheet (tested), so a note can never state a result by hand.
+- **Shortcut lessons** must list every key their drill asks for, exactly as the drill writes it (tested). `here: true` claims the shortcut works in this app's sheet and is only allowed for keys in `lessons/gridKeys.ts` that a web page can receive; `here: 'F4'` names the key to use here when Excel's own is kept by the browser (Cmd+T). Keep `gridKeys.ts` in step with the keys `Grid.tsx` handles.
+- **Practice sheets** (`Practice`): a sheet built with the usual helpers, a list of steps (`say`, optional `from` cell, the keys per OS, a `check` on the result, a `par` key count). A step is done when the sheet shows its result (selection, cells matching the answer key, formulas shown, editing), whatever route got there. The mouse is off (`keyboardOnly` on the grid). Skipping a step puts the sheet where the step would have left it (`learn/practice.ts`, tested), and a run with a skip is not saved as a best.
+- Rules the tests enforce: no em dashes or `{placeholders}`, every formula evaluates without an error, every topic, question and function named exists, and practice keys are capturable and understood by the grid.
+
+The grid gained optional props for the practice sheets (`initialCell`, `keyboardOnly`, `onSelectionChange`, `onModeChange`, `selectRequest`) and two Excel keys everywhere: Shift+Space selects the row and Ctrl+Space the column.
+
 ## Writing conventions
 
 - **Numbers:** realistic, illustrative San Diego / Southern California figures. Name real neighbourhoods.
@@ -243,7 +262,7 @@ Grading for the first three is in `grading/category.ts`. All five are in `ALL_TY
 - SM-2 in `learn/sm2.ts`. Misses return in about 10 minutes; successes go 1 day, 6 days, then × ease. Hints cap credit at 75 / 50 / 25%; viewing the solution earns 0.
 - Mastery per topic is the average over all its items, unseen items counting as 0. A level unlocks at 80% mastery of the levels before it, or via `settings.manualLevel` (set by the placement quiz or by hand).
 - Sessions (`learn/session.ts`) fill a time box and interleave topics and types. `DESKTOP_ONLY_TYPES` in schema.ts lists what "cards and quick questions only" leaves out.
-- All progress is one localStorage key, `pro-forma-gym/v1` (`store/progress.ts`). If the stored shape changes, bump the persist `version` and add a migration; never silently drop a user's progress.
+- All progress is one localStorage key, `pro-forma-gym/v1` (`store/progress.ts`). If the stored shape changes, bump the persist `version` and add a migration; never silently drop a user's progress. (Lessons keep a second, separate key, `groundwork/lessons/v1`, for what has been read and the practice bests.)
 - Learning order (`learningOrder` in `learn/category.ts`): topics in course order (core `TOPICS`, or the registry's subtopics), then `TYPE_RANK` (cards and quick questions before sheet builds, cases last), then file order. It drives the category page's "Next up" box (`nextUnsolved`; solved = `correct > 0` or mastery of at least 80%, `isSolved`), the item page's "Next question" button (`nextInCategory`) and the order of the subtopic lists. `retryLabel` says "with new numbers" only when a retry really changes them (`retryKind`); the tests check every question.
 - Categories: every category has its own review queue (`dueItems(itemsOfCategory(slug), ...)`) and mastery (`categoryStats`). `startSession({ ..., category })` takes a slug or `'all'`; left out it means the core course. "Mixed review" on the home screen is a due-only session across `'all'`. Only the core course is level-gated.
 
@@ -286,6 +305,8 @@ Multi-sheet tasks work (sheet tabs, green cross-sheet links, `sheet:` on a mista
 **ARGUS chunk 5 (built 2026-12-01): the category is finished, 70 of 70.** Six report questions with figures generated by the lease engine (a revenue-to-present-value grid, a predict on the exit cap, an expiry schedule review, the valuation steps in order, the resale’s share of value, an explain on NOI vs. cash flow) and the timed capstone `argus-case-timed-suburban-office` (40 minutes, pass mark 80%, a rent roll on a second sheet, about 170 answer cells). Its formulas follow the lease engine’s rules exactly, and `tests/argus-capstone.test.ts` checks its answer key against the engine. Predict questions show the inputs varied per attempt, so their hints and explanations must not quote specific input values.
 
 **Acquisitions chunk 1 (built 2026-12-01):** the BOE reassessment statement was re-checked first (unchanged). 21 questions: sourcing and offering memo review (8: broker role, confidentiality, off-market, best-and-final, deal stages, pricing off a pro forma NOI, two memo reviews) and T-12 and rent roll underwriting (13: T-12 to underwritten NOI, rent roll summary, economic occupancy bridge and pricing grids, two error hunts, a rent roll tie-out and an assumptions review, loss-to-lease captured, the tax reset’s value, an estimate, a one-cell formula, an explain). New worked examples `acq-ex-economic-bridge`, `acq-ex-ltl-capture` and `acq-ex-tax-reset-value`. Acquisitions is at 23 of 70; variable names in `vars` cannot contain digits (`t12` is rejected).
+
+**Lessons (built 2026-12-01, at the owner's request):** a lesson for each of the 23 core topics and for each of the 5 shortcut drills (28 in all), shown before a topic's first question and kept on a new Learn page (which replaces "Functions" in the menu and holds the Functions guide too). Two shortcut practice sheets: getting around a rent roll (9 steps, par 11 keys) and filling a rent roll (12 steps, par 36). No question, topic or saved progress changed. Follow-up: lessons for the category subtopics.
 
 **Not built yet:** most of the content of the eight categories. Run `npm run category-status` for the current counts, and keep each category's `status` in the registry up to date (`planned` → `in-progress` → `built`).
 

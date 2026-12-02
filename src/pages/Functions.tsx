@@ -13,6 +13,7 @@ import { formatValue, isCellError, normalizeCellInput, type CellValue, type NumF
 import { colToLetter, parseA1, toA1 } from '../engine/refs';
 import { unsupportedFunctionIn, Workbook } from '../engine/workbook';
 import { ERROR_HELP } from '../grading/gridGrader';
+import { LearnTabs } from './Learn';
 
 const RESULT_CELL = 'Z50';
 
@@ -388,6 +389,7 @@ export function Functions() {
           </p>
         </div>
       </div>
+      <LearnTabs />
 
       <div className="stack">
         <Primer />

@@ -140,6 +140,8 @@ const Sheet = z
   })
   .strict();
 export type SheetSpec = z.infer<typeof Sheet>;
+/** The sheet schema on its own, for sheets that are not part of a question (the lessons' practice sheets). */
+export const SheetSchema = Sheet;
 
 // ---- fields every item has ------------------------------------------------
 

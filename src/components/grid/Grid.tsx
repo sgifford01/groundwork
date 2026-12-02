@@ -2,6 +2,8 @@
  * The Excel-style grid.
  *
  * Keyboard (not editing):  arrows move · Shift+arrows select · Enter down · Tab right
+ *                          Ctrl/Cmd+arrows jump to the edge of the data · add Shift to select there
+ *                          Shift+Space selects the row · Ctrl+Space selects the column · Ctrl/Cmd+A all
  *                          F2 (or Ctrl+U) edit · typing replaces · Delete clears
  *                          Ctrl/Cmd+C/X/V copy, cut, paste (references shift like Excel)
  *                          Ctrl/Cmd+D fill down · Ctrl/Cmd+R fill right · Ctrl/Cmd+Z undo
@@ -33,6 +35,31 @@ export interface GridProps {
   plainTargets?: boolean;
   /** Cells to outline, keyed "Sheet!A1" (the current step of a guided case). */
   highlight?: Set<string>;
+  // ---- used by the shortcut practice sheets in the lessons (all optional) ----
+  /** The cell selected at the start (default: the first yellow cell). */
+  initialCell?: string;
+  /** Mouse clicks only focus the sheet: everything is done from the keyboard. */
+  keyboardOnly?: boolean;
+  /** Called whenever the selection changes. */
+  onSelectionChange?: (s: GridSelection) => void;
+  /** Called when editing starts or stops, or formulas are shown or hidden. */
+  onModeChange?: (m: { editing: boolean; formulas: boolean }) => void;
+  /** Select this cell or range ("B4" or "B4:D4", the first cell active) and focus the sheet whenever `nonce` changes. */
+  selectRequest?: { range: string; nonce: number };
+}
+
+/** The selection as reported to `onSelectionChange`: rows and columns are 0-based. */
+export interface GridSelection {
+  active: string;
+  /** "B4" for one cell, "B4:B15" for a range. */
+  range: string;
+  r0: number;
+  r1: number;
+  c0: number;
+  c1: number;
+  /** The size of the visible grid, so a whole row or column can be recognised. */
+  rows: number;
+  cols: number;
 }
 
 interface Sel {
@@ -134,6 +161,11 @@ export function Grid({
   autoFocus = false,
   plainTargets = false,
   highlight,
+  initialCell,
+  keyboardOnly = false,
+  onSelectionChange,
+  onModeChange,
+  selectRequest,
 }: GridProps) {
   const [sheetIdx, setSheetIdx] = useState(0);
   const sheet = sheets[Math.min(sheetIdx, sheets.length - 1)];
@@ -141,7 +173,7 @@ export function Grid({
   const { rows, cols } = sheetSize(sheet, typed);
 
   const [sel, setSel] = useState<Sel>(() => {
-    const p = firstTarget(sheets[0]);
+    const p = initialCell && isA1(initialCell) ? parseA1(initialCell) : firstTarget(sheets[0]);
     return { anchor: p, focus: p };
   });
   const [edit, setEdit] = useState<EditState | null>(null);
@@ -205,6 +237,28 @@ export function Grid({
   const active = sel.anchor;
   const activeAddr = toA1(active);
   const range = rectOf(sel);
+
+  // ---- reporting to a practice sheet (optional callbacks) --------------------
+  const callbacks = useRef({ onSelectionChange, onModeChange });
+  callbacks.current = { onSelectionChange, onModeChange };
+  useEffect(() => {
+    const r = rectOf(sel);
+    const tl = toA1({ col: r.c0, row: r.r0 });
+    const br = toA1({ col: r.c1, row: r.r1 });
+    callbacks.current.onSelectionChange?.({ active: toA1(sel.anchor), range: tl === br ? tl : `${tl}:${br}`, ...r, rows, cols });
+  }, [sel, rows, cols]);
+  const editing = edit !== null;
+  useEffect(() => {
+    callbacks.current.onModeChange?.({ editing, formulas: showFormulas });
+  }, [editing, showFormulas]);
+  useEffect(() => {
+    if (!selectRequest) return;
+    const [a, b = a] = selectRequest.range.split(':');
+    if (!isA1(a) || !isA1(b)) return;
+    setEdit(null);
+    setSel({ anchor: parseA1(a), focus: parseA1(b) });
+    containerRef.current?.focus({ preventScroll: true });
+  }, [selectRequest?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function rawAt(addr: string): string {
     const c = sheet.cells[addr];
@@ -635,6 +689,20 @@ export function Grid({
     } else if (e.ctrlKey && k === '`') {
       e.preventDefault();
       setShowFormulas((s) => !s);
+    } else if (k === ' ' && e.shiftKey && !mod && !e.altKey) {
+      // Shift+Space: select the whole row(s) of the selection, as in Excel
+      e.preventDefault();
+      setSel((s) => {
+        const r = rectOf(s);
+        return { anchor: { col: 0, row: r.r0 }, focus: { col: cols - 1, row: r.r1 } };
+      });
+    } else if (k === ' ' && e.ctrlKey && !e.metaKey && !e.altKey) {
+      // Ctrl+Space: select the whole column(s) of the selection, as in Excel
+      e.preventDefault();
+      setSel((s) => {
+        const r = rectOf(s);
+        return { anchor: { col: r.c0, row: 0 }, focus: { col: r.c1, row: rows - 1 } };
+      });
     } else if (k.length === 1 && !mod && !e.altKey) {
       e.preventDefault();
       if (!readOnly) startEdit(k, 'enter', 'cell');
@@ -644,6 +712,13 @@ export function Grid({
   // ---- mouse ----------------------------------------------------------------
   function onCellMouseDown(pos: CellPos, e: React.MouseEvent) {
     if (e.button !== 0) return;
+    if (keyboardOnly && !edit) {
+      // practice sheets: a click only puts the keyboard on the sheet
+      e.preventDefault();
+      containerRef.current?.focus({ preventScroll: true });
+      setNotice('Keyboard only here: use the arrow keys and the shortcuts.');
+      return;
+    }
     if (edit) {
       const caret = caretNow();
       const sameCell = pos.col === edit.origin.col && pos.row === edit.origin.row;
@@ -666,12 +741,13 @@ export function Grid({
   }
 
   function onCellMouseEnter(pos: CellPos) {
+    if (keyboardOnly) return;
     if (dragRef.current === 'select') select(pos, true);
     else if (dragRef.current === 'point' && edit?.point) setPoint(edit.point.anchor, pos);
   }
 
   function onCellDoubleClick(pos: CellPos) {
-    if (edit) return;
+    if (edit || keyboardOnly) return;
     startEdit(rawAt(toA1(pos)), 'edit', 'cell', pos);
   }
 
