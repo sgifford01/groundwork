@@ -134,6 +134,23 @@ export const SPEC: SpecData = {
       ],
     },
     {
+      id: 'acq-ex-credit-cap',
+      title: 'Price cut or closing credit: the loan and the credit cap',
+      concept:
+        'Diligence finds work costing a fixed amount. A price cut lowers the loan with the price, so the buyer’s cash falls by less than the cut; a credit keeps the loan on the full price, so it needs less cash, unless the lender caps credits. The loan-to-price ratio and the credit cap are terms of a fictional loan.',
+      given: [
+        { name: 'price', label: 'Contract price', value: 18500000, format: 'usd' },
+        { name: 'cost', label: 'Cost of the work found', value: 640000, format: 'usd' },
+        { name: 'ltp', label: 'Loan-to-price ratio', value: 0.6, format: 'pct' },
+        { name: 'cap_pct', label: 'Lender’s cap on seller credits (share of price)', value: 0.02, format: 'pct1' },
+      ],
+      steps: [
+        { name: 'cash_cut', label: 'Buyer’s cash with a price cut (work funded after closing)', formula: '=(price-cost)*(1-ltp)+cost', format: 'usd' },
+        { name: 'credit', label: 'Credit allowed', formula: '=MIN(cost,price*cap_pct)', format: 'usd' },
+        { name: 'cash_credit', label: 'Buyer’s cash with a credit (work funded after closing)', formula: '=price*(1-ltp)-credit+cost', format: 'usd' },
+      ],
+    },
+    {
       id: 'acq-ex-deposit',
       title: 'Earnest money and when it goes hard',
       concept:

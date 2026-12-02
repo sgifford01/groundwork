@@ -4,7 +4,7 @@
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
-| Status now | `in-progress`: Chunk 1 (sourcing and underwriting, 21 questions) built 2026-12-01. 23 of 70 |
+| Status now | `in-progress`: Chunk 1 (sourcing and underwriting, 21 questions) built 2026-12-01; Chunk 2 (contracts and diligence, 18 questions) built 2026-12-02. 41 of 70 |
 | Build with | **Opus 5.5, high effort** |
 | Legal verification | Category flag is off, but several facts about California practice must be verified and dated (section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -202,7 +202,24 @@ When a purchase resets the assessment, the new tax bill is roughly price x tax r
 | Reduction in NOI | `noi_hit` | `=new_taxes-seller_taxes` | $177,000 |
 | Value lost at the cap rate | `value_hit` | `=noi_hit/cap` | $3,371,429 |
 
-#### Example 8: Earnest money and when it goes hard (`acq-ex-deposit`)
+#### Example 8: Price cut or closing credit: the loan and the credit cap (`acq-ex-credit-cap`)
+
+Diligence finds work costing a fixed amount. A price cut lowers the loan with the price, so the buyer’s cash falls by less than the cut; a credit keeps the loan on the full price, so it needs less cash, unless the lender caps credits. The loan-to-price ratio and the credit cap are terms of a fictional loan.
+
+| Given | Name | Value |
+|---|---|---:|
+| Contract price | `price` | $18,500,000 |
+| Cost of the work found | `cost` | $640,000 |
+| Loan-to-price ratio | `ltp` | 60% |
+| Lender’s cap on seller credits (share of price) | `cap_pct` | 2.0% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Buyer’s cash with a price cut (work funded after closing) | `cash_cut` | `=(price-cost)*(1-ltp)+cost` | $7,784,000 |
+| Credit allowed | `credit` | `=MIN(cost,price*cap_pct)` | $370,000 |
+| Buyer’s cash with a credit (work funded after closing) | `cash_credit` | `=price*(1-ltp)-credit+cost` | $7,670,000 |
+
+#### Example 9: Earnest money and when it goes hard (`acq-ex-deposit`)
 
 The buyer posts a deposit into escrow. During the due diligence period it is refundable. After that it "goes hard": the seller keeps it if the buyer fails to close. Many deals add a second deposit when diligence ends.
 
@@ -218,7 +235,7 @@ The buyer posts a deposit into escrow. During the due diligence period it is ref
 | At risk once diligence expires | `at_risk` | `=price*(initial_pct+second_pct)` | $413,000 |
 | Balance of the price due at closing | `due_at_close` | `=price-at_risk` | $20,237,000 |
 
-#### Example 9: A due diligence finding: price reduction or credit (`acq-ex-retrade`)
+#### Example 10: A due diligence finding: price reduction or credit (`acq-ex-retrade`)
 
 A defect found in diligence (here a roof at the end of its life) can be handled by a price reduction, a seller credit at closing or a seller repair. A reduction equal to the cost keeps the buyer’s all-in basis where it was underwritten.
 
@@ -235,7 +252,7 @@ A defect found in diligence (here a roof at the end of its life) can be handled 
 | Price after a full reduction | `new_price` | `=price-repair` | $20,230,000 |
 | Yield on all-in basis after the reduction | `yield_fixed` | `=uw_noi/(new_price+repair)` | 5.25% |
 
-#### Example 10: Rent proration (`acq-ex-rent-proration`)
+#### Example 11: Rent proration (`acq-ex-rent-proration`)
 
 Rent collected in advance is split by days. Whoever owns the closing day is set by the contract; here the buyer does.
 
@@ -251,7 +268,7 @@ Rent collected in advance is split by days. Whoever owns the closing day is set 
 | Rent credit to the buyer | `credit` | `=rent*buyer_days/days` | $37,440 |
 | TRAP: closing day left with the seller | `off_by_one` | `=rent*(days-closing_day)/days` | $34,560 |
 
-#### Example 11: Property tax proration (`acq-ex-tax-proration`)
+#### Example 12: Property tax proration (`acq-ex-tax-proration`)
 
 If the seller has not yet paid tax for a period it partly owned, it credits the buyer for its days. If the seller prepaid, the buyer credits the seller for the buyer’s days. Day-count convention (365 or 360) comes from the contract.
 
@@ -267,7 +284,7 @@ If the seller has not yet paid tax for a period it partly owned, it credits the 
 | If unpaid: seller credits buyer | `unpaid_credit` | `=per_day*seller_days` | $70,192 |
 | If prepaid: buyer credits seller | `prepaid_credit` | `=per_day*(period_days-seller_days)` | $21,058 |
 
-#### Example 12: Buyer closing costs (`acq-ex-closing-costs`)
+#### Example 13: Buyer closing costs (`acq-ex-closing-costs`)
 
 Closing costs are estimated as line items: title insurance, escrow fee, legal, lender fees, third-party reports, transfer taxes where the buyer pays them. Every rate below is a PLACEHOLDER: who pays what is negotiated and customary by county, and tax rates are set by law.
 
@@ -286,7 +303,7 @@ Closing costs are estimated as line items: title insurance, escrow fee, legal, l
 | Total closing costs | `total` | `=title_cost+loan_cost+reports` | $309,975 |
 | As % of price | `pct_of_price` | `=total/price` | 1.50% |
 
-#### Example 13: Sources and uses at closing (`acq-ex-sources-uses`)
+#### Example 14: Sources and uses at closing (`acq-ex-sources-uses`)
 
 Uses: price, closing costs, initial reserves. Sources: loan and equity. Equity is what is left, and the deposit already in escrow counts toward it.
 
@@ -430,6 +447,8 @@ Verify each against the primary source, then put `verifiedAsOf` and `sourceUrl` 
 | What a Phase I environmental site assessment is and the standard it follows | ASTM or U.S. EPA "All Appropriate Inquiries" page (epa.gov) |
 
 The seed question `acquisitions-underwriting-docreview-t12-normalise` says a California change in ownership "generally triggers reassessment to current market value". That sentence was checked on 2026-11-14 against the BOE's "Change in Ownership - Frequently Asked Questions" page, and the seed carries `verifiedAsOf` and `sourceUrl`. Re-check it at the start of Chunk 1 and update the date (changing those two fields does not change the question's id). **Re-checked 2026-12-01 (unchanged):** the page says that once the assessor finds a change in ownership, Proposition 13 requires reassessment to current fair market value as of the date of the change, and that statutory exclusions exist. The seed and the chunk 1 questions that state the rule (`acquisitions-underwriting-grid-t12-to-noi`, `-errorhunt-t12`, `-numeric-tax-reset-value`, `-formula-uw-noi`) carry `verifiedAsOf: '2026-12-01'` and this source. Tax RATES are illustrative inputs throughout chunk 1.
+
+**Phase I, checked 2026-12-02 (Chunk 2):** the U.S. EPA page "Brownfields All Appropriate Inquiries" (https://www.epa.gov/brownfields/brownfields-all-appropriate-inquiries, last updated 2026-05-07) says All Appropriate Inquiries is the process of evaluating a property's environmental conditions and assessing potential liability; that owners must conduct it before acquiring to claim the CERCLA protections for innocent landowners, contiguous property owners and bona fide prospective purchasers; that ASTM E1527-21 (and E2247-23 for forestland or rural property) can be used to satisfy it; that it covers interviews, historical sources, government records, a visual inspection and cleanup lien searches, written up by an environmental professional; that it must be conducted or updated within one year before acquisition, with interviews, records review, the site inspection and lien searches within 180 days; and that Phase II sampling and analysis is an additional service beyond the rule. `acquisitions-diligence-flashcard-phase-one` and `-judgment-phase-one` carry `verifiedAsOf: '2026-12-02'` and that URL. The contract questions state no rule of law: every clause is a term of a fictional agreement.
 
 Customs (who pays for the owner's title policy, escrow fee splits) vary by county: say "by local custom, often" or make it a term of the fictional contract.
 
