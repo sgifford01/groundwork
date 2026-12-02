@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
-| Status | `in-progress`: 2 seeds plus Chunk 4 (lease engine, simulator, 9 questions) built on 2026-11-14; Chunk 1 (rent rolls and base rent, 16 questions, with worked examples for the rent roll summary, CPI floors and caps and calendar-year rent) built on 2026-11-21; Chunk 2 (recoveries and concessions, 18 questions, with worked examples for controllable caps, the admin fee and the discounted NER) built on 2026-11-21; Chunk 3 (market leasing assumptions and vacancy, 18 questions, with worked examples for the blended renewal rent and economic vacancy) built on 2026-11-21. 63 of 70 |
+| Status | `built`: 2 seeds plus Chunk 4 (lease engine, simulator, 9 questions) built on 2026-11-14; Chunk 1 (rent rolls and base rent, 16 questions, with worked examples for the rent roll summary, CPI floors and caps and calendar-year rent) built on 2026-11-21; Chunk 2 (recoveries and concessions, 18 questions, with worked examples for controllable caps, the admin fee and the discounted NER) built on 2026-11-21; Chunk 3 (market leasing assumptions and vacancy, 18 questions, with worked examples for the blended renewal rent and economic vacancy) built on 2026-11-21; Chunk 5 (reports and the timed capstone, 7 questions) built on 2026-12-01. **Built: 70 of 70.** |
 | Build with | **Fable 5.2, high effort** (it includes a new engine and component) |
 | Legal verification | Not required |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, then this file, then `items.ts` in this folder (the two seeds are the quality bar) |
@@ -607,7 +607,7 @@ Do not cite current market rents, cap rates or CPI as fact. If a question needs 
 - Types: `Tenant` (id, name, sf, `startYear`, `endYear`, `baseRent`, `escalation`, `recovery`, optional `baseYearExpenses` / `stopPsf`), `MarketAssumptions` (market rent and growth, renewal probability, downtime, term, escalation of new leases, TI / commission / free rent for new and renewal, recovery structure of new leases), `Building` (sf, year-1 expenses and growth, general vacancy, credit loss, reserves per SF).
 - `projectSuite(building, tenant, mla, years)` and `projectCashFlow(building, tenants, mla, years)` return one row per year. `blended(mla)` gives the probability-weighted downtime, free rent, TI and commission. `valuation(cf, hold, { discount, exitCap, saleCost })` discounts `hold` years and a resale on the NEXT year's NOI. `facts(cf, hold?, valuation?)` names every report line (`noi_year_three`, `recoveries_year_one`, `cash_flow_year_five`, `resale`, `present_value`); the line names are in `CASH_FLOW_LINES`.
 - Conventions: whole years; a lease ends at the end of `endYear` and the space rolls the next year (`endYear: 0` = vacant at the start); downtime and free rent fall inside the rollover year; revenue deductions are zero or negative, costs are positive; general vacancy is an allowance net of turnover vacancy; a new base-year or stop lease resets its threshold to the rollover year's expenses; recoveries are prorated for downtime in the rollover year; commissions are a % of first-year rent x term.
-- Tests: `tests/leases.test.ts` reproduces the worked examples of section 4 through the engine and checks the accounting identities under 40 random scenarios. Any engine change must keep them passing; add a test for each new behaviour (for example CPI escalations, gross-up, percentage rent, monthly periods).
+- Tests: `tests/leases.test.ts` reproduces the worked examples of section 4 through the engine and checks the accounting identities under 40 random scenarios. Any engine change must keep them passing; add a test for each new behaviour (for example CPI escalations, gross-up, percentage rent, monthly periods). `tests/argus-capstone.test.ts` rebuilds the capstone building in the engine and checks the capstone’s answer key against it line by line, year by year and suite by suite, so the grid build and the simulator follow the same rules.
 
 ### 13.2 Item type `leasesim` (in `src/content/schema.ts`; graded by `src/grading/leases.ts`)
 
@@ -668,7 +668,7 @@ One chunk per session. Commit after each. Set `status: 'in-progress'` with the f
 | Chunk 2 (done 2026-11-21) | 18 | argus-recoveries (10 more) and argus-concessions (8) |
 | Chunk 3 (done 2026-11-21) | 18 | argus-mla (11) and argus-vacancy (7) |
 | Chunk 4 (done 2026-11-14, built first) | 9 | The lease engine, the simulator component and the leasesim type (section 13); argus-simulator (6) and the first 3 of argus-reports |
-| Chunk 5 | 7 | argus-reports (6 more) and the capstone argus-case (1); set status to built |
+| Chunk 5 (done 2026-12-01) | 7 | argus-reports (6 more) and the capstone argus-case (1); set status to built |
 | **Total** | **70** | |
 <!-- CHUNKS:END -->
 

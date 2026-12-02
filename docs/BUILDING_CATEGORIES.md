@@ -175,7 +175,7 @@ The owner asked (2026-11-14) for the hardest work to be done first, while the Fa
 | 9 (done 2026-11-21) | `argus` chunk 1: rent rolls and base rent, 16 questions | Content only. ARGUS is at 27 of 70 |
 | 10 (done 2026-11-21) | `argus` chunk 2: recoveries and concessions, 18 questions | ARGUS is at 45 of 70 |
 | 11 (done 2026-11-21) | `argus` chunk 3: market leasing assumptions and vacancy, 18 questions | ARGUS is at 63 of 70 |
-| 12 | `argus` chunk 5: reports and capstone, 7 questions | Uses the engine from step 1 |
+| 12 (done 2026-12-01) | `argus` chunk 5: reports and capstone, 7 questions | Finished the category (70 of 70, status `built`). The capstone reconciles with the lease engine (tests/argus-capstone.test.ts) |
 
 ### Phase C: Opus 5.5 (the effort each spec names)
 
