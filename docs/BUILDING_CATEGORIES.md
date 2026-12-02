@@ -129,6 +129,7 @@ A spec may ask for a NEW type (for example `leasesim` in the ARGUS spec). Follow
 - [ ] Nothing is built on a concept another category owns.
 - [ ] Sheet tasks: `edgeCases` cover each threshold; every listed mistake is named by the grader; anchoring slips are not listed as mistakes.
 - [ ] `registry.ts` status is right; `npm run sync-specs` reports nothing unexpected.
+- [ ] Each new subtopic has a lesson (a short read before its questions; see "Lessons" in `CLAUDE.md`), or the chunk notes why not.
 - [ ] The commit message is `<slug>: chunk <N>`.
 
 ## Common builder mistakes
@@ -192,3 +193,7 @@ If Fable time runs short, protect steps 1 to 5 in that order: they are the ones 
 ## Hints are shown exactly as written
 
 Question screens do not fill in `{placeholders}` in hints, so a hint must not contain one (a test enforces this). Put numbers that change with the inputs in the explanation instead, or describe the step in words.
+
+## Lessons for a category
+
+The Excel course has a lesson before each topic (`src/content/lessons/`), shown the first time a student reaches one of its questions. Categories get the same: one lesson per subtopic, in a file per category (for example `src/content/lessons/argus.ts`) with `topics: ['<subtopic id>']`, added to `LESSONS` in `src/content/lessons/index.ts`. Write it from the subtopic's objectives and the spec's worked examples: a goal, one to four short paragraphs, key ideas, one or two worked examples on a small sheet (formulas, never typed results), and the usual mistakes. The same rules apply as for questions: no figure, law or market level from memory, and `npm run validate` checks every example and every link. Categories built before 2026-12-01 do not have lessons yet.

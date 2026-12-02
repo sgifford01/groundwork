@@ -69,7 +69,7 @@ After two weeks: keep the daily reviews going, work through Levels 4 and 5, and 
 | **A category page** (click a tile) | What the category is, what you will be able to do, its subtopics, how much is built and how well you know it. The Excel & Pro Forma page is the full dashboard: streak, reviews due, mastery by topic, accuracy trend, most common mistake types and a confidence-versus-accuracy chart. |
 | **Practice** | Build a session: pick a category (or all of them), then 10, 20 or 45 minutes. Choose Smart mix, due reviews, weakest topics, new material, a drill of your mistakes, or flashcards only. |
 | **Library** | Every question. Pick a category at the top. The core course is listed by level and topic and can be filtered by type or status. Open any question and retry it with new numbers. |
-| **Functions** | A guide to the 44 Excel functions that matter for real estate models: what each does, how to write it, a live example, and a box to try your own version. Start with the primer at the top if formulas are new to you. |
+| **Learn** | Short lessons for every topic of the Excel & Pro Forma course and every shortcut drill: a few minutes of reading, worked examples on live sheets, and the usual mistakes. A lesson also comes up on its own before the first question it covers, and stays one click away above the question after that. The shortcut lessons include practice sheets: small jobs on a real sheet, keyboard only, against the clock and a "par" number of key presses. The **Functions guide** tab covers the 44 Excel functions that matter for real estate models: what each does, how to write it, a live example, and a box to try your own version. |
 | **Mistakes** | Your mistake journal: every answer that was not fully right, your answer, the right answer, and what went wrong. One click drills them. |
 | **Settings** | Profile (Mac or Windows, Excel version), placement quiz, light or dark mode, backup, reset. |
 
@@ -274,7 +274,7 @@ Open this folder in Claude Code and ask in plain English, for example "add 15 DS
 
 - **Evaluate LET, LAMBDA, INDIRECT, XMATCH, AVERAGEIFS or AGGREGATE.** The formula engine does not support them. A cell using one is marked "can't be graded here", with the reason.
 - **Run Excel's Data Table feature or iterative (circular) calculation.** Level 5 teaches Data Tables with step-by-step instructions and has you build the same tables by hand. The mid-rise capstone teaches the algebraic way around the construction-interest circle.
-- **Capture every shortcut.** The browser keeps a few key combinations for itself (Cmd+T, Cmd+Shift+T, Ctrl+PageDown and similar). Those appear as multiple choice in the drills.
+- **Capture every shortcut.** The browser keeps a few key combinations for itself (Cmd+T, Cmd+Shift+T, Ctrl+PageDown and similar). Those appear as multiple choice in the drills. The practice sheets only use keys the app's sheet understands; the lessons mark the others "Excel only".
 
 ## If something goes wrong
 
