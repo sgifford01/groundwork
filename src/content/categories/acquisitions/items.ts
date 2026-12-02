@@ -8,8 +8,9 @@ export const ITEMS = categoryItems('acquisitions', [
     type: 'docreview',
     level: 1,
     topic: 'acquisitions-underwriting',
-    // The one real-world rule in this question (reassessment on a change in ownership) was checked at the source below.
-    verifiedAsOf: '2026-11-14',
+    // The one real-world rule in this question (reassessment on a change in ownership) was checked at the source below
+    // on 2026-11-14 and re-checked at the start of chunk 1 on 2026-12-01 (unchanged).
+    verifiedAsOf: '2026-12-01',
     sourceUrl: 'https://www.boe.ca.gov/proptaxes/faqs/changeinownership.htm',
     title: 'Normalise a seller’s T-12',
     prompt:

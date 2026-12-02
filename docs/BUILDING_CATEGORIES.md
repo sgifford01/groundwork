@@ -181,7 +181,7 @@ The owner asked (2026-11-14) for the hardest work to be done first, while the Fa
 
 | Step | Sessions | Model |
 |---|---|---|
-| 13 to 16 | `acquisitions` chunks 1 to 4 (21, 18, 15, 14 questions) | Opus 5.5 high |
+| 13 to 16 | `acquisitions` chunks 1 to 4 (21, 18, 15, 14 questions); chunk 1 done 2026-12-01 | Opus 5.5 high |
 | 17 to 20 | `market-analysis` chunks 1 to 4 (18, 19, 19, 12) | Opus 5.5 high |
 | 21 to 24 | `asset-management` chunks 1 to 4 (18, 17, 17, 16) | Opus 5.5 high |
 | 25 to 26 | `capital-markets` chunks 1 and 2 (21, 17) | Opus 5.5 medium |

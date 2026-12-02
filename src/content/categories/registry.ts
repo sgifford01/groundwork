@@ -270,7 +270,7 @@ export const CATEGORIES: Category[] = [
     slug: 'acquisitions',
     title: 'Acquisitions & Closing',
     tier: 'BIG',
-    status: 'planned',
+    status: 'in-progress',
     summary:
       'The life of a deal from first look to closing day: underwriting from real documents, the contract, due diligence and the mechanics of escrow.',
     bullets: [

@@ -80,6 +80,60 @@ export const SPEC: SpecData = {
       ],
     },
     {
+      id: 'acq-ex-economic-bridge',
+      title: 'Economic occupancy bridge',
+      concept:
+        'Start from potential rent (every unit at market, all year) and take off, one by one, what is not collected: loss-to-lease, vacancy, concessions and bad debt. What is left is collected rent; collected / potential is economic occupancy. Each item as a % of potential shows where the gap comes from.',
+      given: [
+        { name: 'potential', label: 'Potential rent at market, all units', value: 1980000, format: 'usd' },
+        { name: 'ltl', label: 'Loss-to-lease', value: 108000, format: 'usd' },
+        { name: 'vacancy', label: 'Vacancy', value: 89100, format: 'usd' },
+        { name: 'concessions', label: 'Concessions', value: 31200, format: 'usd' },
+        { name: 'bad_debt', label: 'Bad debt', value: 17800, format: 'usd' },
+      ],
+      steps: [
+        { name: 'collected', label: 'Rent collected', formula: '=potential-ltl-vacancy-concessions-bad_debt', format: 'usd' },
+        { name: 'economic', label: 'Economic occupancy', formula: '=collected/potential', format: 'pct1' },
+        { name: 'ltl_share', label: 'Loss-to-lease as % of potential', formula: '=ltl/potential', format: 'pct1' },
+        { name: 'vacancy_share', label: 'Vacancy as % of potential', formula: '=vacancy/potential', format: 'pct1' },
+      ],
+    },
+    {
+      id: 'acq-ex-ltl-capture',
+      title: 'How much loss-to-lease the first year captures',
+      concept:
+        'Loss-to-lease is captured only as leases turn over. If a share of leases renews or re-leases at market spread evenly through the year, each one captures, on average, about half a year of the uplift in year 1. Convention here: even timing, new rents at today’s market.',
+      given: [
+        { name: 'units', label: 'Units', value: 60, format: 'int' },
+        { name: 'market_rent', label: 'Market rent per month', value: 2750, format: 'usd' },
+        { name: 'in_place', label: 'Average in-place rent', value: 2600, format: 'usd' },
+        { name: 'roll_share', label: 'Leases that turn over in year 1', value: 0.45, format: 'pct' },
+      ],
+      steps: [
+        { name: 'ltl_full', label: 'Full loss-to-lease, a year', formula: '=units*(market_rent-in_place)*12', format: 'usd' },
+        { name: 'captured', label: 'Captured in year 1', formula: '=units*roll_share*(market_rent-in_place)*12*0.5', format: 'usd' },
+        { name: 'captured_share', label: 'Share of the full loss-to-lease captured', formula: '=captured/ltl_full', format: 'pct1' },
+      ],
+      note: 'Underwriting the full loss-to-lease in year 1 overstates year-1 NOI; here less than a quarter of it arrives.',
+    },
+    {
+      id: 'acq-ex-tax-reset-value',
+      title: 'What a property tax reset does to value',
+      concept:
+        'When a purchase resets the assessment, the new tax bill is roughly price x tax rate. The increase over the seller’s bill comes straight off NOI, and at a cap rate that is a value of (increase / cap rate). The tax rate here is illustrative.',
+      given: [
+        { name: 'price', label: 'Purchase price', value: 22000000, format: 'usd' },
+        { name: 'tax_rate', label: 'Property tax rate (illustrative)', value: 0.012, format: 'pct2' },
+        { name: 'seller_taxes', label: 'Seller’s property taxes', value: 87000, format: 'usd' },
+        { name: 'cap', label: 'Cap rate', value: 0.0525, format: 'pct2' },
+      ],
+      steps: [
+        { name: 'new_taxes', label: 'Taxes after the reset', formula: '=price*tax_rate', format: 'usd' },
+        { name: 'noi_hit', label: 'Reduction in NOI', formula: '=new_taxes-seller_taxes', format: 'usd' },
+        { name: 'value_hit', label: 'Value lost at the cap rate', formula: '=noi_hit/cap', format: 'usd' },
+      ],
+    },
+    {
       id: 'acq-ex-deposit',
       title: 'Earnest money and when it goes hard',
       concept:
@@ -198,7 +252,7 @@ export const SPEC: SpecData = {
   },
   chunks: [
     { title: 'Chunk 0: seeds (done)', items: 2, scope: 'acquisitions-underwriting-docreview-t12-normalise, acquisitions-prorations-grid-closing-credits' },
-    { title: 'Chunk 1', items: 21, scope: 'acquisitions-sourcing (8) and acquisitions-underwriting (13 more)' },
+    { title: 'Chunk 1 (done 2026-12-01)', items: 21, scope: 'acquisitions-sourcing (8) and acquisitions-underwriting (13 more)' },
     { title: 'Chunk 2', items: 18, scope: 'acquisitions-contracts (9) and acquisitions-diligence (9)' },
     { title: 'Chunk 3', items: 15, scope: 'acquisitions-ic-memo (6) and acquisitions-escrow-title (9)' },
     { title: 'Chunk 4', items: 14, scope: 'acquisitions-prorations (9 more), acquisitions-timeline (4) and the capstone acquisitions-case (1); set status to built' },

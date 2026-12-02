@@ -6,7 +6,7 @@ At its core is the **Excel & Pro Forma Modeling** course: short, mixed questions
 
 You answer short, mixed questions. Ones you miss come back within minutes; ones you know come back days later.
 
-**394 questions today.** Excel & Pro Forma Modeling (204, with a guide to 44 Excel functions), Plan Reading & Building Program (70, with generated, interactive architectural drawings), Entitlements & Zoning (40, every legal rule checked against an official California or City of San Diego source and dated), Commercial Leases & ARGUS (70, with a lease-by-lease simulator and a timed capstone), and two sample questions in each of the other five categories.
+**415 questions today.** Excel & Pro Forma Modeling (204, with a guide to 44 Excel functions), Plan Reading & Building Program (70, with generated, interactive architectural drawings), Entitlements & Zoning (40, every legal rule checked against an official California or City of San Diego source and dated), Commercial Leases & ARGUS (70, with a lease-by-lease simulator and a timed capstone), Acquisitions & Closing (23 so far: sourcing, offering memos and underwriting), and two sample questions in each of the other four categories.
 
 Designed by Shane Gifford (real estate & development, UC San Diego) and built with AI coding tools (Claude Code). For learning only: nothing in it is legal, tax or investment advice. Open source under the GPL-3.0 licence (see `LICENSE`); it uses HyperFormula (GPL-3.0) to evaluate formulas.
 
@@ -213,7 +213,7 @@ On a small screen the Practice page leaves out spreadsheet tasks and shortcut dr
 | Plan Reading & Building Program | 70 questions | Ready (with a 35-minute case study at the end) |
 | Entitlements & Zoning | 40 | Built: zoning, approvals, CEQA, state housing laws, San Diego process and fees, risk, and a guided case; every legal point dated and linked to its source |
 | Market Analysis | about 70 | Coming soon (2 samples) |
-| Acquisitions & Closing | about 70 | Coming soon (2 samples) |
+| Acquisitions & Closing | about 70 | In progress (23 questions: sourcing and offering memos, T-12 and rent roll underwriting, plus a proration sample) |
 | Debt & Capital Markets | about 40 | Coming soon (2 samples) |
 | Asset & Portfolio Management | about 70 | Coming soon (2 samples) |
 | Construction Cost & Schedule | about 24 | Coming soon (2 samples) |
