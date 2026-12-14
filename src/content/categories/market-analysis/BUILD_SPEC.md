@@ -4,7 +4,7 @@
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
-| Status now | `in-progress`: Chunk 1 (supply and demand, demand drivers, 18 questions) built 2026-12-14. 20 of 70 |
+| Status now | `in-progress`: Chunk 1 (supply and demand, demand drivers, 18 questions) and chunk 2 (data sources, rent comps, 19 questions) built 2026-12-14. 39 of 70 |
 | Build with | **Opus 5.5, high effort** |
 | Legal verification | Not required. Market data is never asserted as real (see section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -322,6 +322,61 @@ Office demand = new jobs x the share of them in office-using work x space per of
 |---|---|---|---:|
 | New office workers | `office_jobs` | `=new_jobs*office_share` | 1,920 |
 | Office demand (SF) | `demand_sf` | `=office_jobs*sf_per_worker` | 345,600 |
+
+#### Example 16: Deriving an adjustment from a paired comparison (`mkt-ex-paired-comps`)
+
+Two comps that differ in one feature price that feature. Take the rent gap, remove the part explained by any other difference (here size), and what is left is the implied value of the feature. Derive it from several pairs and check how far they spread.
+
+| Given | Name | Value |
+|---|---|---:|
+| Rent of the unit WITH in-unit laundry | `rent_with` | $2,640 |
+| Its size (SF) | `sf_with` | 720 |
+| Rent of the unit WITHOUT in-unit laundry | `rent_without` | $2,520 |
+| Its size (SF) | `sf_without` | 700 |
+| Value of size ($/SF/month) | `sf_value` | $1.50 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Raw rent gap | `raw_gap` | `=rent_with-rent_without` | $120 |
+| Part of the gap explained by size | `size_part` | `=(sf_with-sf_without)*sf_value` | $30 |
+| Implied value of in-unit laundry | `feature_value` | `=raw_gap-size_part` | $90 |
+
+#### Example 17: Rent per SF falls as units get larger (`mkt-ex-rent-per-sf`)
+
+The kitchen and bathroom cost the same whatever the size of the unit, so each extra square foot adds less rent than the average. Adjust for size at a marginal value per SF; never scale a comp’s rent by its average rent per SF.
+
+| Given | Name | Value |
+|---|---|---:|
+| Comp one-bedroom rent | `comp_rent` | $2,450 |
+| Comp size (SF) | `comp_sf` | 650 |
+| Subject size (SF) | `subject_sf` | 800 |
+| Value of each extra SF ($/month) | `marginal` | $1.50 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Comp rent per SF | `comp_per_sf` | `=comp_rent/comp_sf` | $3.77 |
+| Subject rent: marginal value of size | `by_marginal` | `=comp_rent+(subject_sf-comp_sf)*marginal` | $2,675 |
+| Subject rent per SF | `subject_per_sf` | `=by_marginal/subject_sf` | $3.34 |
+| TRAP: comp rent per SF x subject size | `by_average` | `=comp_per_sf*subject_sf` | $3,015 |
+
+#### Example 18: Weighted reconciliation of adjusted comps (`mkt-ex-weighted-reconciliation`)
+
+Do not average adjusted comps blindly. Give the most weight to the comp that needed the smallest gross adjustments (the most similar), state the weights, and compare the result with the simple average.
+
+| Given | Name | Value |
+|---|---|---:|
+| Comp A adjusted rent (smallest adjustments) | `adj_a` | $2,710 |
+| Comp B adjusted rent | `adj_b` | $2,655 |
+| Comp C adjusted rent (largest adjustments) | `adj_c` | $2,780 |
+| Weight on comp A | `weight_a` | 50% |
+| Weight on comp B | `weight_b` | 30% |
+| Weight on comp C | `weight_c` | 20% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Weighted conclusion | `weighted` | `=adj_a*weight_a+adj_b*weight_b+adj_c*weight_c` | $2,708 |
+| Simple average, for comparison | `simple` | `=(adj_a+adj_b+adj_c)/3` | $2,715 |
+| Weighted less simple | `gap` | `=weighted-simple` | ($8) |
 <!-- EXAMPLES:END -->
 
 Also cover (add a worked example to `spec-data.ts` before building on each): paired-comp derivation of an adjustment value; rent per SF falling with unit size; office demand = new office jobs x SF per worker; weighted reconciliation of comps; a base/downside case sheet.
@@ -447,6 +502,17 @@ Market numbers are invented, so there is nothing to verify there. Statements abo
 - U.S. Census Bureau story "Renters More Likely Than Homeowners to Spend More Than 30% of Income on Housing in Almost All Counties" (https://www.census.gov/library/stories/2022/12/housing-costs-burden.html, published 2022-12-08): households are considered cost burdened when they spend more than 30% of their income on rent, mortgage and other housing needs (the page links the definition to a HUD glossary). Used by `market-analysis-drivers-estimate-required-income`, `-errorhunt-population-chain` and the drivers lesson, with `verifiedAsOf: '2026-12-14'` and this URL. HUD's own pages (huduser.gov) did not return content to an automated fetch, so the Census page is the cited source.
 - **Not verified, so not attributed:** CoStar's glossary pages (costar.com) refuse automated fetches (HTTP 403), so no question attributes a definition of vacancy, availability or absorption to CoStar or any other provider. The chunk 1 flashcards describe them in general terms and tell the student to read each report's glossary. The four-phase cycle (recovery, expansion, hypersupply, recession) is introduced as "one common way to describe" the cycle, not as a standard.
 - Every market figure in chunk 1 (inventory, vacancy, deliveries, jobs, household size, renter share, income shares, capture rates, space per worker) is an illustrative input. The 30% rent-to-income limit is the one real threshold, and it is cited.
+
+**Chunk 2, checked 2026-12-14** (pages read on the date; quoted or paraphrased closely):
+
+- U.S. Census Bureau, "When to Use 1-year or 5-year Estimates" (https://www.census.gov/programs-surveys/acs/guidance/estimates.html): 1-year estimates use 12 months of data and are published for areas with populations of 65,000+; 5-year estimates use 60 months and cover all areas; 1-year is the smallest sample, least reliable and most current ("currency is more important than precision"); 5-year is the largest sample, most reliable and least current ("precision is more important than currency", very small populations). Used by `market-analysis-data-judgment-small-area-income`, `-mcq-margin-of-error` (the 65,000 threshold in a `why`) and the data lesson.
+- U.S. Census Bureau, "Comparing ACS Data" (https://www.census.gov/programs-surveys/acs/guidance/comparing-acs-data.html): all ACS data are estimates from a sample; the Bureau publishes a margin of error (MOE) for every ACS estimate; do not compare 1-year with 5-year estimates, or overlapping 5-year periods. Used by `market-analysis-data-mcq-margin-of-error` and the data lesson. The confidence level of the MOE was not checked, so no question states it.
+- U.S. Census Bureau, "ACS and the Decennial Census" (https://www.census.gov/programs-surveys/acs/about/acs-and-census.html): the ACS is conducted every month, every year, sent to a sample of about 3.5 million addresses, asks about topics not on the census (education, employment, internet access, transportation); the decennial census is conducted every ten years, counts every person, and asks a shorter set of questions (age, sex, race, Hispanic origin, owner/renter status). The "About the Decennial Census" page (https://www.census.gov/programs-surveys/decennial-census/about.html) adds that it is taken in years ending in zero, Census Day April 1. Used by `market-analysis-data-flashcard-census-vs-acs` and the data lesson.
+- U.S. Census Bureau, ACS "Why We Ask Each Question" (https://www.census.gov/acs/www/about/why-we-ask-each-question/): the ACS topics include Income; Ownership, Home Value, Rent; Residence 1 Year Ago / Migration; Employment Status; Industry, Occupation and Class of Worker. Used by the census-vs-ACS flashcard (income, rent, moves) and the data lesson.
+- Bureau of Labor Statistics, State and Metro Area Employment, Hours, and Earnings (https://www.bls.gov/sae/): detailed industry estimates of employment, hours and earnings of workers on nonfarm payrolls for all states and about 430 metropolitan areas and divisions, from a monthly survey of about 119,000 businesses and government agencies. QCEW (https://www.bls.gov/cew/): a quarterly count of employment and wages reported by employers, covering more than 95 percent of U.S. jobs, available at the county, MSA, state and national levels, by industry. LAUS (https://www.bls.gov/lau/): monthly and annual employment, unemployment and labour force data by place of residence for regions, states, counties, metropolitan areas and many cities. Used by `market-analysis-data-flashcard-bls-employment`, `-mcq-which-employment-source` (both cite the QCEW page) and the data lesson. Release lags were not checked, so no question states one.
+- County of San Diego Assessor / Recorder / County Clerk (https://www.sdarcc.gov/): one office covering the Office of the Assessor (real property assessment, secured assessment roll) and the Office of the Recorder / County Clerk, with real estate ownership and title information. Used by the data lesson only.
+- **Not verified, so described only in general terms:** CoStar's public pages (costar.com/about) refused automated fetches again (HTTP 403). Questions call it "a paid commercial database" and attribute no definition, method or coverage to any provider. Broker reports are described as written by firms that earn fees from transactions (the fictional report discloses it), not as a statement about any real firm.
+- Every market figure in chunk 2 (household counts and margins, rents, concessions, sizes, adjustment values, absorption, pipeline) is an illustrative input.
 
 Phrase source descriptions conservatively ("typically", "check the documentation"). Do not state real San Diego statistics. If a question needs a "what does this source say" answer, show an illustrative extract and ask the student to interpret it.
 
