@@ -4,6 +4,7 @@
 |---|---|
 | Tier | MEDIUM: 40 questions, two difficulty levels (1 Foundations, 2 Applied), one mini-case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
+| Status now | `in-progress`: Chunk 1 (loan types 8, capital stack 7, SOFR, spreads and caps 6 more; 21 questions) built 2026-12-14. 23 of 40 |
 | Build with | **Opus 5.5, medium effort** |
 | Legal verification | Not required. Rate levels and lending terms are illustrative (section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -267,6 +268,41 @@ Many loans charge a penalty for early repayment. A step-down schedule (for examp
 |---|---|---|---:|
 | Prepayment penalty | `penalty` | `=balance*penalty_pct` | $516,000 |
 | Net proceeds to equity | `net_proceeds` | `=sale_price*(1-sale_costs)-balance-penalty` | $14,069,000 |
+
+#### Example 12: Comparing loan quotes by all-in annual cost (`cap-ex-quote`)
+
+A quote is more than a rate. Spreading the upfront fee over the term gives a quick all-in annual cost: rate + fee % / term. Net proceeds are the loan less the fee.
+
+| Given | Name | Value |
+|---|---|---:|
+| Loan amount | `loan` | $24,000,000 |
+| Interest rate (illustrative) | `rate` | 7.25% |
+| Origination fee | `fee_pct` | 1.00% |
+| Term (years) | `term` | 3 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Upfront fee | `fee` | `=loan*fee_pct` | $240,000 |
+| Net proceeds | `net_proceeds` | `=loan-fee` | $23,760,000 |
+| All-in annual cost | `all_in` | `=rate+fee_pct/term` | 7.58% |
+| All-in annual cost ($) | `all_in_usd` | `=all_in*loan` | $1,820,000 |
+
+#### Example 13: Attachment and detachment points (`cap-ex-attachment`)
+
+A layer attaches where the layers above it end and detaches at its own share higher. The cushion below a layer is 1 minus its detachment point; a layer begins to lose only once value falls by more than the cushion below its detachment.
+
+| Given | Name | Value |
+|---|---|---:|
+| Total cost | `cost` | $60,000,000 |
+| Senior loan | `senior` | $36,000,000 |
+| Mezzanine loan | `mezz` | $6,000,000 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Mezzanine attaches at | `mezz_attach` | `=senior/cost` | 60.0% |
+| Mezzanine detaches at | `mezz_detach` | `=(senior+mezz)/cost` | 70.0% |
+| Fall in value before the mezzanine loses | `first_loss` | `=1-mezz_detach` | 30.0% |
+| Fall in value that wipes it out | `wipeout` | `=1-mezz_attach` | 40.0% |
 <!-- EXAMPLES:END -->
 
 ## 5. Common misconceptions
@@ -363,6 +399,12 @@ Label all of these illustrative; none is a quote of current market terms.
 | What "agency" lending means (which government-sponsored enterprises buy or guarantee multifamily loans) and any program feature stated | The enterprises' own multifamily pages and the Federal Housing Finance Agency (fhfa.gov) |
 | Any statement about typical current spreads, rates or leverage | Do not make one. Use illustrative figures. |
 | Legal characterisations (mezzanine foreclosure process, carve-out enforceability) | Keep to concept level; do not state procedure or state law |
+
+**Checked 2026-12-14 (Chunk 1):**
+
+- SOFR: the Federal Reserve Bank of New York's page https://www.newyorkfed.org/markets/reference-rates/sofr describes SOFR as a broad measure of the cost of borrowing cash overnight collateralised by Treasury securities, calculated from repo transactions and published each business day by the New York Fed. The ARRC page https://www.newyorkfed.org/arrc/sofr-transition says that in 2017 the ARRC chose SOFR as its preferred replacement for U.S. dollar LIBOR. `capital-markets-rates-flashcard-sofr` carries the first source; the LIBOR sentence appears only in the rates lesson, which lists both. Term SOFR was not checked and no question mentions it.
+- Agency lending: Freddie Mac's multifamily site https://mf.freddiemac.com/ says it provides financing for apartment properties and works with approved ("Optigo") lenders. `capital-markets-loan-types-flashcard-four-products` and the loan types lesson say only that and carry this source. **Not verified:** Fannie Mae (its multifamily site returned HTTP 403) and FHFA (its multifamily pages returned 404), so no question names Fannie Mae or states what a government-sponsored enterprise buys or guarantees, and no program feature is stated.
+- Other statements in the chunk (who lends, the loan types, floors, caps, mezzanine vs. preferred equity) are concept-level descriptions carrying `noLegalClaim`; every rate, spread, fee and leverage figure is an illustrative input.
 
 No current rate level may be presented as fact. A question that needs "today's SOFR" gives an illustrative value and says so.
 
