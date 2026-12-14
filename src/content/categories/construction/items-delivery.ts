@@ -75,7 +75,7 @@ export const ITEMS = categoryItems('construction', [
     topic: TOPIC,
     title: 'Which delivery method fits?',
     prompt:
-      'You are the developer of a {units}-unit podium apartment project in Mission Valley (illustrative). Entitlements are done and the architect’s drawings are at schematic design. You want to start construction in {months} months. The construction lender will not close without a capped price, and you want to keep your own architect and a say in the design. Which approach do you recommend?',
+      'You are the developer of a podium apartment project of {units} units in Mission Valley (illustrative). Entitlements are done and the architect’s drawings are at schematic design. You want to start construction in {months} months. The construction lender will not close without a capped price, and you want to keep your own architect and a say in the design. Which approach do you recommend?',
     tags: ['delivery method', 'CM at risk', 'GMP', 'design-bid-build', 'judgment'],
     estMinutes: 3,
     hints: ['Which method brings the builder in early, keeps your architect, and still produces a capped price?', 'A bid on a lump sum needs finished drawings.'],

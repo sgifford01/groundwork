@@ -74,7 +74,7 @@ export const ITEMS = categoryItems('capital-markets', [
     answer:
       'Construction loan: funds building, drawn in stages as work is done, floating rate, short term, usually repaid from a permanent loan or a sale. Bridge loan: short-term, usually floating-rate money for a property in transition (renovation or lease-up) with extension options, repaid by a refinance or a sale. Permanent loan: long-term loan on a stabilised property, usually fixed-rate and amortising, 5 to 10 years. Agency loan: a multifamily permanent loan made through a lender that sells it to, or is backed by, a government-sponsored enterprise; Freddie Mac’s multifamily site (checked December 2026) describes its financing of apartment properties through its network of approved lenders.',
     explanation:
-      'The loan follows the business plan: building (construction), repositioning (bridge), holding a finished property (permanent). Agency is a source of permanent multifamily debt rather than a separate stage. Terms of any particular program change, so read the lender’s own guide before relying on one.',
+      'The loan follows the business plan: building (construction), repositioning (bridge), holding a finished property (permanent). Agency is a source of permanent multifamily debt rather than a separate stage. Terms of any particular programme change, so read the lender’s own guide before relying on one.',
   },
   {
     id: 'capital-markets-loan-types-flashcard-who-lends',
@@ -99,7 +99,7 @@ export const ITEMS = categoryItems('capital-markets', [
     noLegalClaim: true,
     title: 'Which loan fits a lease-up plan?',
     prompt:
-      'A buyer is acquiring a {units}-unit apartment building in City Heights that is {occ|pct} occupied. The plan is a 12-month renovation and lease-up, then a sale or a refinance. Which loan fits the plan best?',
+      'A buyer is acquiring an apartment building of {units} units in City Heights that is {occ|pct} occupied. The plan is a 12-month renovation and lease-up, then a sale or a refinance. Which loan fits the plan best?',
     tags: ['bridge loan', 'business plan', 'loan types'],
     estMinutes: 1,
     hints: ['Is the property stabilised today? A long fixed-rate loan assumes it is.'],
@@ -176,7 +176,7 @@ export const ITEMS = categoryItems('capital-markets', [
     noLegalClaim: true,
     title: 'Total cost of a bridge loan with its extension',
     prompt:
-      'A {loan|usd} bridge loan has a two-year term and one 12-month extension. Interest is {rate|pct2} a year on the full balance (assume the rate stays put; illustrative). The lender charges a {orig|pct2} origination fee at closing and a {ext|pct2} fee to exercise the extension. The borrower uses the extension. What is the total of interest and fees over all three years? (Assume interest only and no prepayment.)',
+      'A {loan|usd} bridge loan has a two-year term and one 12-month extension. Interest is {rate|pct2} a year on the full balance (assume the rate stays put; illustrative). The lender charges an origination fee of {orig|pct2} at closing and a fee of {ext|pct2} to exercise the extension. The borrower uses the extension. What is the total of interest and fees over all three years? (Assume interest only and no prepayment.)',
     tags: ['bridge loan', 'fees', 'extension option', 'interest-only'],
     estMinutes: 2,
     hints: ['List the cost lines: three years of interest, plus the fee at closing, plus the fee when the extension is used.', 'Total = loan × (rate × 3 + origination fee + extension fee).'],
@@ -225,7 +225,7 @@ export const ITEMS = categoryItems('capital-markets', [
       { label: 'The fee is paid once but the loan runs for the whole term: spread it over the term (fee % / years) to get an annual cost.', category: 'timing', cells: fill('B14', 3, '=B5+B6') },
     ],
     explanation:
-      'The loan with the lowest rate is not automatically the cheapest: fees and the payment type change the picture. Amortising debt service is higher than interest-only because it repays principal, but that is not a cost, so the all-in cost compares rate plus fees over the term. Lender C’s lower fee over a longer term can beat a lower rate with a high fee.',
+      'The loan with the lowest rate is not automatically the cheapest: fees and the payment type change the picture. Amortising debt service is higher than interest-only because it repays principal, but that is not a cost, so the all-in cost compares rate plus fees over the term. A lower fee spread over a longer term can beat a lower rate with a high fee, so compare the all-in column rather than the rate alone.',
   },
   {
     id: 'capital-markets-loan-types-judgment-pick-the-loan',
@@ -235,7 +235,7 @@ export const ITEMS = categoryItems('capital-markets', [
     noLegalClaim: true,
     title: 'Matching a loan to a business plan',
     prompt:
-      'You are advising on a {units}-unit apartment building in Normal Heights, bought at a price that assumes a 15-month renovation and a refinance once rents reach market (hypothetical). Today the building is {occ|pct} occupied. The sponsor asks which loan to chase. What do you recommend?',
+      'You are advising on an apartment building of {units} units in Normal Heights, bought at a price that assumes a 15-month renovation and a refinance once rents reach market (hypothetical). Today the building is {occ|pct} occupied. The sponsor asks which loan to chase. What do you recommend?',
     tags: ['loan types', 'bridge loan', 'business plan', 'judgment'],
     estMinutes: 3,
     hints: ['Which loan lends on the business plan rather than only on today’s income?', 'What happens to a long fixed-rate loan if you refinance in year two?'],

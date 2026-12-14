@@ -48,7 +48,7 @@ export const ITEMS = categoryItems('capital-markets', [
     noLegalClaim: true,
     title: 'Negotiating guarantees on a construction loan',
     prompt:
-      'You are the sponsor of a {units}-unit ground-up apartment project in Otay Ranch with a {loan|usd} construction loan (hypothetical terms). The bank asks for a completion guarantee and a repayment guarantee of the full loan, with no reduction. The bank would also accept a completion guarantee and a repayment guarantee limited to {pct|pct} of the loan, which falls away once the project reaches stated income and coverage tests. You could also hold out for a non-recourse loan. The bank says the full guarantee is its standard position. What do you do?',
+      'You are the sponsor of a ground-up apartment project of {units} units in Otay Ranch with a {loan|usd} construction loan (hypothetical terms). The bank asks for a completion guarantee and a repayment guarantee of the full loan, with no reduction. The bank would also accept a completion guarantee and a repayment guarantee limited to {pct|pct} of the loan, which falls away once the project reaches stated income and coverage tests. You could also hold out for a non-recourse loan. The bank says the full guarantee is its standard position. What do you do?',
     tags: ['guarantees', 'completion guarantee', 'repayment guarantee', 'recourse', 'construction loan'],
     estMinutes: 3,
     hints: ['Which risk does the sponsor control, and which does it not?', 'A guarantee that burns off when the project proves itself matches the risk it covers.'],
@@ -65,8 +65,8 @@ export const ITEMS = categoryItems('capital-markets', [
       },
       {
         text: 'Accept both guarantees in full, to keep the pricing and close on time.',
-        rating: 'acceptable',
-        why: 'It closes the loan and may be the only route with this bank, but it leaves the guarantor fully exposed after the project is finished and leased. Ask for a burn-off first; accept in full only if the bank will not move and no better lender is available.',
+        rating: 'poor',
+        why: 'The bank has already said it would accept the burn-off version, so giving up that protection for nothing leaves the guarantor fully exposed after the project is finished and leased. Ask for the burn-off first.',
       },
       {
         text: 'Refuse all guarantees and insist on a non-recourse loan from this bank.',

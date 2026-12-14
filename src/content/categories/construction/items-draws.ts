@@ -63,7 +63,7 @@ export const ITEMS = categoryItems('construction', [
     topic: TOPIC,
     title: 'Paying for stored materials',
     prompt:
-      'A contractor’s pay application bills {amount|usd} for elevators that are in a supplier’s warehouse in Tijuana and will not be installed for six months (illustrative). The contract allows stored materials to be billed. What must the owner’s team see before paying?',
+      'A contractor’s pay application bills {amount|usd} for elevators that are in a supplier’s bonded warehouse in Otay Mesa and will not be installed for six months (illustrative). The contract allows stored materials to be billed. What must the owner’s team see before paying?',
     tags: ['stored materials', 'pay application', 'draw request'],
     estMinutes: 1.5,
     hints: ['If you pay for something you cannot see, what would you need to be sure it is yours?'],

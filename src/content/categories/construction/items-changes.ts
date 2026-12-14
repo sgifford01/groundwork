@@ -16,7 +16,7 @@ export const ITEMS = categoryItems('construction', [
     estMinutes: 1.5,
     hints: ['A change order amends the contract. What can a contract state besides a price?'],
     correct: {
-      text: 'It is a signed amendment to the contract that can change the scope, the price, the time, or all three, and it is made before the changed work is done and billed.',
+      text: 'It is a signed amendment to the contract that can change the scope, the price, the time, or all three, and it is normally made before the changed work is done and billed.',
     },
     distractors: [
       {

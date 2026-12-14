@@ -30,7 +30,7 @@ export const ITEMS = categoryItems('capital-markets', [
             A1: title('Mission Bay apartments: construction to permanent loan (illustrative)'),
             A3: label('Total project cost'),
             B3: input(52000000, 'usd', [46000000, 60000000, 1000000]),
-            A4: label('Construction loan: maximum loan-to-cost'),
+            A4: label('Construction loan: maximum loan-to-cost (LTC)'),
             B4: input(0.65, 'pct', [0.6, 0.7, 0.05]),
             A5: label('Value on completion'),
             B5: input(64000000, 'usd', [54000000, 72000000, 1000000]),

@@ -136,7 +136,7 @@ export const ITEMS = categoryItems('construction', [
       { label: 'The total per month divides by the months of delay, not by 12.', category: 'units', cells: { B14: '=B13/12' } },
     ],
     explanation:
-      'A month of delay costs interest, running costs and income that arrives later. None of the three is a loss on its own, but together they are what the delay really costs the project: a figure to compare with the contractor’s liquidated damages, or with the price of paying to speed the work up.',
+      'A month of delay costs interest, running costs and income that arrives later. Deferred NOI is income delayed rather than cash spent, but together the three are what the delay costs the project: a figure to compare with the contractor’s liquidated damages, or with the price of paying to speed the work up.',
   },
   {
     id: 'construction-schedule-errorhunt-delay-memo',
@@ -178,9 +178,9 @@ export const ITEMS = categoryItems('construction', [
       'Topping out: the structure reaches its full height',
       'The building is dried in: roof and windows close it from the weather',
       'Substantial completion: the owner can use the building for its purpose',
-      'Final completion: the punch list is done and the retainage is released',
+      'Final completion: the punch list is done and retainage is released as the contract provides',
     ],
-    trap: 'Treating substantial completion as the end of the job. The owner can use the building, but the punch list, final paperwork and release of retainage still come after it.',
+    trap: 'Treating substantial completion as the end of the job. The owner can use the building, but the punch list, final paperwork and any release of retainage the contract ties to final completion still come after it.',
     explanation:
       'Milestones are the dates the schedule, the contract and the loan are all tied to. The notice to proceed starts the contract clock and substantial completion usually stops it, which is when liquidated damages (a daily sum the contractor pays for lateness) end. A certificate of occupancy from the city is normally a condition of occupying the building, and contracts often define substantial completion so that it depends on it.',
   },
