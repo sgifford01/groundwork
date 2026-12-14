@@ -76,7 +76,7 @@ export const ITEMS = categoryItems('asset-management', [
     topic: 'asset-management-roles',
     title: 'A good asset deal that breaks a fund limit',
     prompt:
-      'You are the portfolio manager of an open-end fund worth {fund|usd} (illustrative). The fund’s guidelines cap any one metro area at {limit|pct} of fund value, and San Diego is already {=limit-0.02|pct}. The asset manager for the fund’s Mission Valley apartments proposes buying the adjacent site for {cost|usd} to build a second phase, with a strong projected return. Buying it would take San Diego to {=(fund*(limit-0.02)+cost)/(fund+cost)|pct1} of the fund. What do you do?',
+      'You are the portfolio manager of an open-end fund worth {fund|usd} (illustrative). The fund’s guidelines cap any one metro area at {limit|pct} of fund value, and San Diego is already {=limit-0.02|pct}. The asset manager for the fund’s Mission Valley apartments proposes buying the adjacent site for {cost|usd} to build a second phase, with a strong projected return. The fund’s documents allow a small development allocation, and this phase would fit within it, but the metro cap still applies. Buying it would take San Diego to {=(fund*(limit-0.02)+cost)/(fund+cost)|pct1} of the fund. What do you do?',
     tags: ['portfolio management', 'asset management', 'concentration', 'fund guidelines'],
     estMinutes: 3,
     hints: ['Whose decision is the asset’s business plan, and whose is the fund’s exposure?', 'Compare the San Diego share after the purchase with the limit.'],
@@ -119,12 +119,12 @@ export const ITEMS = categoryItems('asset-management', [
     topic: 'asset-management-roles',
     title: 'A renewal outside the leasing guidelines',
     prompt:
-      'You are the asset manager of a Kearny Mesa office building (illustrative). The approved leasing guidelines let the property manager sign renewals at no less than {floor|pct} of the budgeted rent of {budget|usd2} per SF a year. A {sf}-SF tenant whose lease expires in four months will renew for five years at {offer|usd2} per SF, {=1-offer/budget|pct1} below budget, and the property manager asks you to “just approve it so we don’t lose them”. What do you do?',
+      'You are the asset manager of a Kearny Mesa office building (illustrative). The approved leasing guidelines let the property manager sign renewals at no less than {floor|pct} of the budgeted rent of {budget|usd2} per SF a year (full-service gross, illustrative), so no more than {=1-floor|pct} below budget. A tenant of {sf} SF whose lease expires in four months will renew for five years at {offer|usd2} per SF, {=1-offer/budget|pct1} below budget, and the property manager asks you to “just approve it so we don’t lose them”. What do you do?',
     tags: ['asset management', 'property management', 'leasing guidelines', 'approvals', 'renewal'],
     estMinutes: 3,
     hints: ['Is the offer inside the authority the guidelines give the property manager?', 'What would you need to know to decide whether the offer is good?'],
     vars: [
-      { name: 'budget', choices: [42, 45, 48], format: 'usd2' },
+      { name: 'budget', choices: [41, 43, 45], format: 'usd2' },
       { name: 'floor', choices: [0.95, 0.97], format: 'pct' },
       { name: 'cut', choices: [0.07, 0.09, 0.11] },
       { name: 'offer', formula: '=ROUND(budget*(1-cut),2)', format: 'usd2' },

@@ -199,8 +199,8 @@ export const ITEMS = categoryItems('asset-management', [
     tags: ['gross return', 'net return', 'promote', 'management fee', 'fund leverage', 'MAX'],
     estMinutes: 7,
     hints: [
-      'Fund leverage comes first: (unlevered return - LTV x cost of debt) / (1 - LTV). Then everything is in dollars of investor capital.',
-      'The promote only exists above the pref, and it can never be negative.',
+      'Fund leverage comes first: the interest on the debt comes off the return before it is scaled up to the equity. Then everything is in dollars of investor capital.',
+      'The promote only exists above the pref, and it can never be negative: think about the MAX function.',
       'B12: =(B4-B5*B6)/(1-B5). B16: =MAX(0,B15-B3*B8)*B9. B18: =B17/B3.',
     ],
     workbook: GROSS_NET,

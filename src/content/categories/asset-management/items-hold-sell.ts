@@ -249,7 +249,7 @@ export const ITEMS = categoryItems('asset-management', [
       },
     ],
     explanation:
-      'The hold decision compares two futures from today: take {net_today|usd} now, or keep the property and earn {hold_irr|pct1} on that amount. With {hurdle|pct1} available elsewhere, selling is the better use of today’s value, by {=hurdle-hold_irr|pct1} a year. The {=eq_orig-net_today|usd} shortfall against the original equity is the same under both choices. The asset manager recommends; the investment committee decides, and the portfolio manager explains the outcome to investors.',
+      'The hold decision compares two futures from today: take {net_today|usd} now, or keep the property and earn {hold_irr|pct1} on that amount. With {hurdle|pct1} available elsewhere, selling is the better use of today’s value, by {=hurdle-hold_irr|pct1} a year. The {=eq_orig-net_today|usd} shortfall against the original equity is already incurred and does not depend on the choice. The asset manager recommends; the investment committee decides, and the portfolio manager explains the outcome to investors.',
   },
 
   // ---------------------------------------------------------------- calculations
@@ -265,7 +265,8 @@ export const ITEMS = categoryItems('asset-management', [
     estMinutes: 3,
     hints: [
       'Bring everything to the end of year 3: each choice’s cash, grown at the reinvestment rate.',
-      'Hold: year 1 cash grows two years, year 2 cash one year, plus year 3 cash and the later sale. Sell: today’s net proceeds grow three years.',
+      'Cash received earlier has longer to grow. Count the years each cash flow has before the end of year 3. The original equity is already spent, so it is not part of either choice.',
+      'Hold: year 1 cash grows two years, year 2 cash one year, plus year 3 cash and the later sale. Sell: today’s net proceeds grow three years. Subtract.',
     ],
     vars: [
       { name: 'eq_orig', choices: [10000000, 11000000, 12000000], format: 'usd' },

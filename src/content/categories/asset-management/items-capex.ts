@@ -153,7 +153,7 @@ export const ITEMS = categoryItems('asset-management', [
     tags: ['capex', 'maintenance', 'value-add', 'reserves'],
     estMinutes: 0.5,
     answer:
-      'Maintenance capex keeps the property as it is: roofs, boilers, paving, paint, replacing worn appliances. It earns no new rent; it protects the rent already there and the property’s value, so it is judged on timing, cost and the risk of not doing it, and is usually funded from a replacement reserve. Value-add capex changes the property to earn more: renovated interiors, new amenities, converting space. It is judged like an investment: return on cost, payback and value created at a cap rate, against the cost of capital and the business plan.',
+      'Maintenance capex keeps the property as it is: roofs, boilers, paving, an exterior repainting cycle, a building-wide appliance replacement programme. It earns no new rent; it protects the rent already there and the property’s value, so it is judged on timing, cost and the risk of not doing it, and is usually funded from a replacement reserve. Value-add capex changes the property to earn more: renovated interiors, new amenities, converting space. It is judged like an investment: return on cost, payback and value created at a cap rate, against the cost of capital and the business plan.',
     explanation:
       'Both are capital spending, below the NOI line. The asset manager budgets both, but only value-add capex needs to “pay for itself”. Deferring maintenance capex does not save money; it moves a larger bill to a later owner or a later year, and buyers and lenders look for it.',
   },
@@ -221,7 +221,7 @@ export const ITEMS = categoryItems('asset-management', [
     topic: 'asset-management-capex',
     title: 'Value created by a renovation programme',
     prompt:
-      'An owner renovates {units} apartments in University City (illustrative). Each costs {cost|usd} and stays empty for {downtime} month(s) during the work, losing its current rent of {old_rent|usd} a month. Each renovated unit then earns a premium of {premium|usd} a month, all extra NOI. At an illustrative cap rate of {cap|pct2}, what is the value created less the all-in cost, for the whole programme?',
+      'An owner renovates {units} apartments in University City (illustrative). Each costs {cost|usd} and stays empty during the work (months of downtime: {downtime}), losing its current rent of {old_rent|usd} a month. Each renovated unit then earns a premium of {premium|usd} a month, all extra NOI. At an illustrative cap rate of {cap|pct2}, what is the value created less the all-in cost, for the whole programme?',
     tags: ['capex', 'value created', 'cap rate', 'renovation'],
     estMinutes: 3,
     hints: ['Value created comes from extra annual NOI divided by the cap rate.', 'The all-in cost includes the rent lost while each unit is empty.'],
@@ -282,8 +282,8 @@ export const ITEMS = categoryItems('asset-management', [
     estMinutes: 7,
     hints: [
       'A unit being renovated earns no rent, and that lost rent is part of the cost.',
-      'Return on cost = annual premium / all-in cost. Payback is the reverse. Value = annual NOI / cap rate.',
-      'B12: =B3*B6*B7. B14: =B3*B5*12. B17: =B14/B8.',
+      'Return on cost, payback and value all start from the ANNUAL premium. Which cost goes under the return, and which rate turns NOI into value?',
+      'Return on cost = annual premium / all-in cost. Payback is the reverse. Value = annual NOI / cap rate. B12: =B3*B6*B7. B14: =B3*B5*12. B17: =B14/B8.',
     ],
     workbook: RENOVATION,
     mistakes: [
