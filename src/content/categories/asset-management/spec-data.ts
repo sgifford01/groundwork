@@ -40,6 +40,57 @@ export const SPEC: SpecData = {
       ],
     },
     {
+      id: 'am-ex-materiality',
+      title: 'Is this variance material?',
+      concept:
+        'Not every variance needs an explanation. A common policy: explain a line when the variance exceeds BOTH a percentage of budget and a dollar amount, measured on the size of the variance (ABS), so unfavourable and favourable surprises are both caught. The thresholds here are illustrative.',
+      given: [
+        { name: 'budget', label: 'Repairs and maintenance, budget', value: 268000, format: 'usd' },
+        { name: 'actual', label: 'Repairs and maintenance, actual', value: 301400, format: 'usd' },
+        { name: 'pct_limit', label: 'Threshold: % of budget', value: 0.05, format: 'pct1' },
+        { name: 'usd_limit', label: 'Threshold: dollars', value: 10000, format: 'usd' },
+      ],
+      steps: [
+        { name: 'variance', label: 'Variance (expense: budget - actual)', formula: '=budget-actual', format: 'usd' },
+        { name: 'variance_pct', label: 'Variance % of budget', formula: '=variance/budget', format: 'pct1' },
+        { name: 'flag', label: 'Explain? (1 = yes)', formula: '=IF(AND(ABS(variance)>usd_limit,ABS(variance_pct)>pct_limit),1,0)', format: 'int' },
+      ],
+      note: 'Without ABS an unfavourable variance (a negative number) would never exceed a positive threshold, and the worst lines would go unexplained.',
+    },
+    {
+      id: 'am-ex-timing-variance',
+      title: 'Timing vs. permanent variance at year end',
+      concept:
+        'A timing variance reverses later in the year (work done early that was budgeted for a later month). A permanent one does not, and if it comes from a run rate it keeps growing. Year-end variance = the permanent part to date, annualised. Positive = favourable.',
+      given: [
+        { name: 'months', label: 'Months of actuals', value: 8, format: 'int' },
+        { name: 'ytd_over', label: 'Repairs over budget to date', value: 42000, format: 'usd' },
+        { name: 'timing', label: 'Of which: painting done early, budgeted for November', value: 18000, format: 'usd' },
+      ],
+      steps: [
+        { name: 'run_over', label: 'Run-rate overspend to date', formula: '=ytd_over-timing', format: 'usd' },
+        { name: 'year_end', label: 'Expected year-end variance', formula: '=-run_over*12/months', format: 'usd' },
+        { name: 'naive', label: 'Wrong: annualising the whole overspend', formula: '=-ytd_over*12/months', format: 'usd' },
+      ],
+    },
+    {
+      id: 'am-ex-per-unit',
+      title: 'Per-unit and % of EGI benchmarks',
+      concept:
+        'Dividing each budget line by the number of units (a year) and by effective gross income makes properties of different sizes comparable. Against a peer figure, positive = cheaper than peers (favourable). Peer figures here are illustrative.',
+      given: [
+        { name: 'units', label: 'Units', value: 148, format: 'int' },
+        { name: 'repairs', label: 'Repairs and maintenance, annual', value: 192000, format: 'usd' },
+        { name: 'egi', label: 'Effective gross income', value: 4364000, format: 'usd' },
+        { name: 'peer', label: 'Peer repairs per unit (illustrative)', value: 1150, format: 'usd' },
+      ],
+      steps: [
+        { name: 'per_unit', label: 'Repairs per unit per year', formula: '=repairs/units', format: 'usd' },
+        { name: 'pct_egi', label: 'Repairs as % of EGI', formula: '=repairs/egi', format: 'pct1' },
+        { name: 'vs_peer', label: 'Per unit vs. peers (+ = cheaper)', formula: '=peer-per_unit', format: 'usd' },
+      ],
+    },
+    {
       id: 'am-ex-occupancy',
       title: 'Physical vs. economic occupancy',
       concept: 'Physical occupancy counts units. Economic occupancy counts money: rent collected / rent if every unit were leased at market. Concessions, loss-to-lease and bad debt open a gap between them.',
