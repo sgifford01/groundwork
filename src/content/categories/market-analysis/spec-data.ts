@@ -253,6 +253,61 @@ export const SPEC: SpecData = {
         { name: 'demand_sf', label: 'Office demand (SF)', formula: '=office_jobs*sf_per_worker', format: 'int' },
       ],
     },
+    {
+      id: 'mkt-ex-paired-comps',
+      title: 'Deriving an adjustment from a paired comparison',
+      concept:
+        'Two comps that differ in one feature price that feature. Take the rent gap, remove the part explained by any other difference (here size), and what is left is the implied value of the feature. Derive it from several pairs and check how far they spread.',
+      given: [
+        { name: 'rent_with', label: 'Rent of the unit WITH in-unit laundry', value: 2640, format: 'usd' },
+        { name: 'sf_with', label: 'Its size (SF)', value: 720, format: 'int' },
+        { name: 'rent_without', label: 'Rent of the unit WITHOUT in-unit laundry', value: 2520, format: 'usd' },
+        { name: 'sf_without', label: 'Its size (SF)', value: 700, format: 'int' },
+        { name: 'sf_value', label: 'Value of size ($/SF/month)', value: 1.5, format: 'usd2' },
+      ],
+      steps: [
+        { name: 'raw_gap', label: 'Raw rent gap', formula: '=rent_with-rent_without', format: 'usd' },
+        { name: 'size_part', label: 'Part of the gap explained by size', formula: '=(sf_with-sf_without)*sf_value', format: 'usd' },
+        { name: 'feature_value', label: 'Implied value of in-unit laundry', formula: '=raw_gap-size_part', format: 'usd' },
+      ],
+    },
+    {
+      id: 'mkt-ex-rent-per-sf',
+      title: 'Rent per SF falls as units get larger',
+      concept:
+        'The kitchen and bathroom cost the same whatever the size of the unit, so each extra square foot adds less rent than the average. Adjust for size at a marginal value per SF; never scale a comp’s rent by its average rent per SF.',
+      given: [
+        { name: 'comp_rent', label: 'Comp one-bedroom rent', value: 2450, format: 'usd' },
+        { name: 'comp_sf', label: 'Comp size (SF)', value: 650, format: 'int' },
+        { name: 'subject_sf', label: 'Subject size (SF)', value: 800, format: 'int' },
+        { name: 'marginal', label: 'Value of each extra SF ($/month)', value: 1.5, format: 'usd2' },
+      ],
+      steps: [
+        { name: 'comp_per_sf', label: 'Comp rent per SF', formula: '=comp_rent/comp_sf', format: 'usd2' },
+        { name: 'by_marginal', label: 'Subject rent: marginal value of size', formula: '=comp_rent+(subject_sf-comp_sf)*marginal', format: 'usd' },
+        { name: 'subject_per_sf', label: 'Subject rent per SF', formula: '=by_marginal/subject_sf', format: 'usd2' },
+        { name: 'by_average', label: 'TRAP: comp rent per SF x subject size', formula: '=comp_per_sf*subject_sf', format: 'usd' },
+      ],
+    },
+    {
+      id: 'mkt-ex-weighted-reconciliation',
+      title: 'Weighted reconciliation of adjusted comps',
+      concept:
+        'Do not average adjusted comps blindly. Give the most weight to the comp that needed the smallest gross adjustments (the most similar), state the weights, and compare the result with the simple average.',
+      given: [
+        { name: 'adj_a', label: 'Comp A adjusted rent (smallest adjustments)', value: 2710, format: 'usd' },
+        { name: 'adj_b', label: 'Comp B adjusted rent', value: 2655, format: 'usd' },
+        { name: 'adj_c', label: 'Comp C adjusted rent (largest adjustments)', value: 2780, format: 'usd' },
+        { name: 'weight_a', label: 'Weight on comp A', value: 0.5, format: 'pct' },
+        { name: 'weight_b', label: 'Weight on comp B', value: 0.3, format: 'pct' },
+        { name: 'weight_c', label: 'Weight on comp C', value: 0.2, format: 'pct' },
+      ],
+      steps: [
+        { name: 'weighted', label: 'Weighted conclusion', formula: '=adj_a*weight_a+adj_b*weight_b+adj_c*weight_c', format: 'usd' },
+        { name: 'simple', label: 'Simple average, for comparison', formula: '=(adj_a+adj_b+adj_c)/3', format: 'usd' },
+        { name: 'gap', label: 'Weighted less simple', formula: '=weighted-simple', format: 'usd' },
+      ],
+    },
   ],
   typeMix: {
     flashcard: 10,
