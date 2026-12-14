@@ -201,6 +201,7 @@ export const ITEMS = categoryItems('acquisitions', [
       { label: 'Charge the management fee on UNDERWRITTEN EGI. The seller’s EGI includes the one-time settlement.', category: 'wrong-base', cells: { B25: '=B5*Seller!B14' } },
       { label: 'The initial deposit is at risk too once diligence ends: initial plus additional.', category: 'omitted', cells: { B37: '=B31*B9' } },
       { label: 'The buyer owns the closing day, so count it: days in the month − closing day + 1.', category: 'timing', cells: { B41: '=B40-DAY(B10)' } },
+      { label: 'Prorate rent by the actual days in the closing month, not a 30-day month.', category: 'units', cells: { B42: '=B11*B41/30' } },
       { label: 'The buyer owns the closing day, so the seller’s tax days stop the day before: closing date − start date.', category: 'timing', cells: { B45: '=B10-B12+1' } },
       { label: 'The installment is unpaid, so the seller credits ITS days of tax, not the buyer’s.', category: 'wrong-base', cells: { B46: '=Seller!B16/2*(B44-B45)/B44' } },
       { label: 'Credits to the buyer REDUCE the cash it wires. Subtract them.', category: 'sign', cells: { B54: '=B53-B37+B47' } },
