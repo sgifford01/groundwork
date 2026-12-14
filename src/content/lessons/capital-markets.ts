@@ -2,10 +2,115 @@
  * Lessons for Debt & Capital Markets: one per subtopic that has questions (tests/lessons.test.ts requires it).
  * A chunk that adds questions to a new subtopic adds its lesson here, in the same commit.
  */
-import { fmt, right, row } from './helpers';
+import { downFrom, fmt, right, row } from './helpers';
 import type { Lesson } from './types';
 
 export const CAPITAL_MARKETS_LESSONS: Lesson[] = [
+  {
+    id: 'capital-markets-loan-types',
+    title: 'Loan types and the cost of a quote',
+    minutes: 4,
+    topics: ['capital-markets-loan-types'],
+    goal: 'Match a loan to a business plan, and compare quotes by their all-in cost rather than their rate alone.',
+    body: [
+      'Four products cover most of a deal’s life. A construction loan funds building: it is drawn in stages as work is done, floats with a benchmark rate, and is short. A bridge loan funds a property in transition (a renovation or a lease-up): short, usually floating, with extension options. A permanent loan sits on a stabilised property: long, usually fixed-rate and amortising. An agency loan is a multifamily permanent loan that a government-sponsored enterprise buys or backs, made through an approved lender. Freddie Mac’s multifamily site describes this financing of apartment properties through its network of lenders.',
+      'Lenders differ too: banks (often construction and shorter loans, often with recourse), debt funds (flexible, higher-priced bridge loans), life insurance companies (long-term fixed-rate loans on stabilised property) and CMBS lenders (fixed-rate loans pooled and sold to bond investors). These are tendencies; each lender’s appetite moves.',
+      'A quote is more than a rate. The term sheet sets the term, whether payments are interest-only or amortising, the fee at closing, extension options with their own fees, and any prepayment cost. To compare quotes, put them on one basis: the annual debt service, the fee, the net proceeds, and an all-in annual cost that spreads the fee over the term.',
+    ],
+    points: [
+      'The loan follows the business plan: build, reposition, hold.',
+      'Interest-only lowers the payment but leaves the full balance due at maturity.',
+      'All-in annual cost = rate + fee % ÷ term (a quick comparison, not an IRR).',
+    ],
+    examples: [
+      {
+        title: 'Two quotes side by side (illustrative)',
+        cells: {
+          ...row('B3', ['Lender A', 'Lender B']),
+          A4: 'Loan amount',
+          ...row('B4', [24000000, 26000000]),
+          A5: 'Rate',
+          ...row('B5', [0.0725, 0.065]),
+          A6: 'Fee (% of loan)',
+          ...row('B6', [0.01, 0.005]),
+          A7: 'Term (years)',
+          ...row('B7', [3, 10]),
+          A9: 'Upfront fee',
+          ...right('B9', 2, '=B4*B6'),
+          A10: 'Net proceeds',
+          ...right('B10', 2, '=B4-B9'),
+          A11: 'All-in annual cost',
+          ...right('B11', 2, '=B5+B6/B7'),
+        },
+        formats: fmt({ usd: 'B4:C4 B9:C10', pct2: 'B5:C6 B11:C11', int: 'B7:C7' }),
+        note: 'Lender B has the lower rate, the lower fee and the longer term to spread it over, so it is cheaper on every line. Lender A’s fee is a larger share of a short loan.',
+      },
+    ],
+    pitfalls: [
+      'Comparing rates and ignoring fees and term.',
+      'Treating an interest-only loan as cheaper: it defers principal, it does not remove it.',
+      'Choosing a long fixed-rate loan for a plan that ends in a refinance in two years.',
+    ],
+    sources: [
+      {
+        label: 'Freddie Mac Multifamily (financing for apartment properties through approved lenders)',
+        url: 'https://mf.freddiemac.com/',
+        verifiedAsOf: '2026-12-14',
+      },
+    ],
+  },
+  {
+    id: 'capital-markets-stack',
+    title: 'The capital stack',
+    minutes: 4,
+    topics: ['capital-markets-stack'],
+    goal: 'Lay out a capital stack with each layer’s share and attachment point, and see who loses first when value falls.',
+    body: [
+      'The capital stack orders the money in a deal by priority. Senior debt is repaid first and is the cheapest. Mezzanine debt (a loan secured by the ownership interests in the borrower, usually with an agreement with the senior lender about who can do what) and preferred equity (an ownership interest paid a priority return ahead of common equity) sit in the middle. Common equity is last, takes the first losses and has the highest target return.',
+      'A layer’s attachment point is the share of total cost (or value) above it; its detachment point is that share plus its own. A layer from 60% to 75% starts losing only once value has fallen by more than the 25% below it, and is wiped out when value falls 40%. Losses are never shared pro rata: they fill from the bottom up.',
+      'The blended cost of capital weights each layer’s cost by its share. More cheap debt lowers the blend, but each added layer of debt makes the layers below it riskier.',
+    ],
+    points: [
+      'Shares sum to 100%; common equity is the plug.',
+      'Detachment = attachment + share. The next layer attaches where this one detaches.',
+      'Losses are absorbed from the bottom of the stack up.',
+    ],
+    examples: [
+      {
+        title: 'A three-layer stack (illustrative)',
+        cells: {
+          A3: 'Total cost',
+          B3: 50000000,
+          ...row('B5', ['Amount', 'Cost', 'Share', 'Attaches', 'Detaches']),
+          A6: 'Senior loan',
+          B6: 30000000,
+          C6: 0.065,
+          A7: 'Mezzanine loan',
+          B7: 7500000,
+          C7: 0.11,
+          A8: 'Common equity',
+          B8: '=B3-B6-B7',
+          C8: 0.18,
+          ...downFrom('D6', 3, '=B6/$B$3'),
+          E6: 0,
+          E7: '=F6',
+          E8: '=F7',
+          ...downFrom('F6', 3, '=E6+D6'),
+          A10: 'Blended cost',
+          B10: '=SUMPRODUCT(B6:B8,C6:C8)/B3',
+        },
+        formats: fmt({ usd: 'B3 B6:B8', pct1: 'D6:F8', pct2: 'C6:C8 B10' }),
+        note: 'The mezzanine layer attaches where the senior loan detaches. It loses money only once value has fallen by more than the common equity below it.',
+      },
+    ],
+    pitfalls: [
+      'Sharing a loss pro rata across layers: it is absorbed bottom-up.',
+      'Letting a layer’s recovery go below zero or above what it is owed.',
+      'Calling mezzanine "second mortgage debt": it is secured by ownership interests, not the property.',
+      'Averaging the layers’ costs without weighting by size.',
+    ],
+    functions: ['SUMPRODUCT'],
+  },
   {
     id: 'capital-markets-rates',
     title: 'Floating rates and interest rate caps',
@@ -13,7 +118,8 @@ export const CAPITAL_MARKETS_LESSONS: Lesson[] = [
     topics: ['capital-markets-rates'],
     goal: 'Work out interest on a floating-rate loan priced at SOFR plus a spread, and what an interest rate cap pays.',
     body: [
-      'A floating-rate loan charges a benchmark that resets, usually SOFR (the Secured Overnight Financing Rate), plus a fixed spread. Interest = balance × (SOFR + spread), so the payment rises and falls with SOFR.',
+      'A floating-rate loan charges a benchmark that resets, usually SOFR (the Secured Overnight Financing Rate), plus a fixed spread. SOFR is a broad measure of the cost of borrowing cash overnight against Treasury securities, published each business day by the Federal Reserve Bank of New York; the Alternative Reference Rates Committee chose it in 2017 as its preferred replacement for U.S. dollar LIBOR. Interest = balance × (SOFR + spread), so the payment rises and falls with SOFR. Spreads are quoted in basis points: 100 basis points is 1%.',
+      'An index floor sets a minimum for the index: all-in rate = MAX(SOFR, floor) + spread. It protects the lender, not the borrower.',
       'An interest rate cap is insurance bought from a third party. Whenever SOFR is above the cap’s strike, the cap provider pays the borrower the excess on the balance. The loan itself does not change: the lender always receives SOFR plus the spread. The borrower’s net cost behaves as if SOFR had stopped at the strike.',
     ],
     points: [
@@ -52,6 +158,18 @@ export const CAPITAL_MARKETS_LESSONS: Lesson[] = [
       'A cap payment in a year SOFR is below the strike: it is zero, never negative.',
     ],
     functions: ['MAX'],
+    sources: [
+      {
+        label: 'Federal Reserve Bank of New York, Secured Overnight Financing Rate (SOFR)',
+        url: 'https://www.newyorkfed.org/markets/reference-rates/sofr',
+        verifiedAsOf: '2026-12-14',
+      },
+      {
+        label: 'Federal Reserve Bank of New York, ARRC: the SOFR transition',
+        url: 'https://www.newyorkfed.org/arrc/sofr-transition',
+        verifiedAsOf: '2026-12-14',
+      },
+    ],
   },
   {
     id: 'capital-markets-refinance',

@@ -202,6 +202,41 @@ export const SPEC: SpecData = {
         { name: 'net_proceeds', label: 'Net proceeds to equity', formula: '=sale_price*(1-sale_costs)-balance-penalty', format: 'usd' },
       ],
     },
+    {
+      id: 'cap-ex-quote',
+      title: 'Comparing loan quotes by all-in annual cost',
+      concept:
+        'A quote is more than a rate. Spreading the upfront fee over the term gives a quick all-in annual cost: rate + fee % / term. Net proceeds are the loan less the fee.',
+      given: [
+        { name: 'loan', label: 'Loan amount', value: 24000000, format: 'usd' },
+        { name: 'rate', label: 'Interest rate (illustrative)', value: 0.0725, format: 'pct2' },
+        { name: 'fee_pct', label: 'Origination fee', value: 0.01, format: 'pct2' },
+        { name: 'term', label: 'Term (years)', value: 3, format: 'int' },
+      ],
+      steps: [
+        { name: 'fee', label: 'Upfront fee', formula: '=loan*fee_pct', format: 'usd' },
+        { name: 'net_proceeds', label: 'Net proceeds', formula: '=loan-fee', format: 'usd' },
+        { name: 'all_in', label: 'All-in annual cost', formula: '=rate+fee_pct/term', format: 'pct2' },
+        { name: 'all_in_usd', label: 'All-in annual cost ($)', formula: '=all_in*loan', format: 'usd' },
+      ],
+    },
+    {
+      id: 'cap-ex-attachment',
+      title: 'Attachment and detachment points',
+      concept:
+        'A layer attaches where the layers above it end and detaches at its own share higher. The cushion below a layer is 1 minus its detachment point; a layer begins to lose only once value falls by more than the cushion below its detachment.',
+      given: [
+        { name: 'cost', label: 'Total cost', value: 60000000, format: 'usd' },
+        { name: 'senior', label: 'Senior loan', value: 36000000, format: 'usd' },
+        { name: 'mezz', label: 'Mezzanine loan', value: 6000000, format: 'usd' },
+      ],
+      steps: [
+        { name: 'mezz_attach', label: 'Mezzanine attaches at', formula: '=senior/cost', format: 'pct1' },
+        { name: 'mezz_detach', label: 'Mezzanine detaches at', formula: '=(senior+mezz)/cost', format: 'pct1' },
+        { name: 'first_loss', label: 'Fall in value before the mezzanine loses', formula: '=1-mezz_detach', format: 'pct1' },
+        { name: 'wipeout', label: 'Fall in value that wipes it out', formula: '=1-mezz_attach', format: 'pct1' },
+      ],
+    },
   ],
   typeMix: {
     flashcard: 7,

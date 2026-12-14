@@ -311,7 +311,7 @@ export const CATEGORIES: Category[] = [
     slug: 'capital-markets',
     title: 'Debt & Capital Markets',
     tier: 'MEDIUM',
-    status: 'planned',
+    status: 'in-progress',
     summary: 'Who lends on real estate, on what terms, and how a deal is financed from senior loan to common equity.',
     bullets: [
       'Construction, permanent, bridge and agency loans',
