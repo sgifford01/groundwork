@@ -4,6 +4,7 @@
 |---|---|
 | Tier | SMALL: 24 questions, one level (1 Foundations), no case |
 | Status when this spec was written | `planned`, 2 seed questions built |
+| Status now | `built`: Chunk 1 (costs 6, delivery 5, changes 3 more, draws 4 more, schedule 4; 22 questions) built 2026-12-14. 24 of 24 |
 | Build with | **Opus 5.5, medium effort** |
 | Legal verification | Not required, with one exception: retainage limits (section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -215,6 +216,42 @@ The critical path is the longest chain of dependent tasks; it sets the project d
 | Path A-D | `path_two` | `=task_a+task_d` | 9 |
 | Project duration | `duration` | `=MAX(path_one,path_two)` | 12 |
 | Float on task D | `float_d` | `=duration-path_two` | 3 |
+
+#### Example 10: Float on a parallel task (`con-ex-float-parallel`)
+
+When a task runs in parallel with a chain of other tasks, its float is the gap between the two chains. Tasks that come before both and after both are on every route, so they do not affect the comparison.
+
+| Given | Name | Value |
+|---|---|---:|
+| A: foundations (months) | `task_a` | 3 |
+| B: structure, after A | `task_b` | 5 |
+| C: envelope, after B | `task_c` | 4 |
+| D: site utilities, after A | `task_d` | 4 |
+| E: interiors, after C and D | `task_e` | 4 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Chain B then C | `chain` | `=task_b+task_c` | 9 |
+| Project duration (A, longer chain, E) | `duration` | `=task_a+MAX(chain,task_d)+task_e` | 16 |
+| Float on task D | `float_d` | `=chain-task_d` | 5 |
+
+#### Example 11: Three months of pay applications (`con-ex-pay-months`)
+
+Each month restarts from the cumulative position. The owner has already paid last month’s earned-less-retainage figure, so this month’s payment is the new earned-less-retainage figure minus that.
+
+| Given | Name | Value |
+|---|---|---:|
+| Contract sum | `contract` | $24,000,000 |
+| Retainage (per the contract) | `retainage_pct` | 5% |
+| Cumulative complete, month 1 | `pct_one` | 12% |
+| Cumulative complete, month 2 | `pct_two` | 31% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Month 1 earned less retainage | `earned_one` | `=contract*pct_one*(1-retainage_pct)` | $2,736,000 |
+| Month 2 earned less retainage | `earned_two` | `=contract*pct_two*(1-retainage_pct)` | $7,068,000 |
+| Month 2 payment due | `due_two` | `=earned_two-earned_one` | $4,332,000 |
+| Retainage held after month 2 | `held_two` | `=contract*pct_two*retainage_pct` | $372,000 |
 <!-- EXAMPLES:END -->
 
 ## 5. Common misconceptions
@@ -298,6 +335,8 @@ Label all of these illustrative. They are teaching numbers, not cost data.
 | Any real cost per SF | Do not state one as fact. Use the illustrative ranges |
 | Lien release and prompt-payment rules | Concept level only; do not state deadlines |
 
+**Checked at build time (2026-12-14):** nothing in this category states a California retainage limit, a deadline or a cost level as fact, so no look-up was needed and no question carries `verifiedAsOf`. Every retainage figure is phrased as "the contract requires X%" or is a blue input "per the contract"; lien releases are described as a concept only (no deadlines, no statute); the standard pay-application forms are described generically and not reproduced; every cost, duration and rate is labelled illustrative. If a later session wants to call a retainage percentage typical or lawful in California, it must first verify the Public Contract Code and Civil Code provisions at leginfo.legislature.ca.gov.
+
 The seed pay application avoids the issue by saying "the contract requires 5% retainage" without calling it typical or legal. Keep that framing: the percentage is a term of the fictional contract.
 
 ## 12. Concept ownership
@@ -332,7 +371,7 @@ None. Uses existing types, including `docreview` and `judgment`.
 | Chunk | Items | Scope |
 |---|---:|---|
 | Chunk 0: seeds (done) | 2 | construction-draws-docreview-pay-application, construction-changes-grid-contingency-drawdown |
-| Chunk 1 | 22 | Everything else: construction-costs (6), construction-delivery (5), construction-changes (3 more), construction-draws (4 more), construction-schedule (4); set status to built |
+| Chunk 1 (done 2026-12-14) | 22 | Everything else: construction-costs (6), construction-delivery (5), construction-changes (3 more), construction-draws (4 more), construction-schedule (4); set status to built |
 | **Total** | **24** | |
 <!-- CHUNKS:END -->
 

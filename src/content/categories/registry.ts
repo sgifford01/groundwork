@@ -390,7 +390,7 @@ export const CATEGORIES: Category[] = [
     slug: 'construction',
     title: 'Construction Cost & Schedule',
     tier: 'SMALL',
-    status: 'planned',
+    status: 'built',
     summary: 'How a building is priced, contracted and paid for, and what happens to the budget when the schedule slips.',
     bullets: [
       'Hard vs. soft costs and the stages of a cost estimate',
