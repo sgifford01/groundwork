@@ -308,6 +308,66 @@ export const SPEC: SpecData = {
         { name: 'gap', label: 'Weighted less simple', formula: '=weighted-simple', format: 'usd' },
       ],
     },
+    {
+      id: 'mkt-ex-reassessed-cap',
+      title: 'Restating a sale comp’s cap rate for reassessed taxes',
+      concept:
+        'A seller’s trailing NOI carries the seller’s property tax. Where a sale resets the assessed value (in California the assessor reassesses to current fair market value on a change in ownership), add back the old tax and deduct the tax at the sale price before using the cap rate. The tax rate here is illustrative.',
+      given: [
+        { name: 'price', label: 'Sale price', value: 36000000, format: 'usd' },
+        { name: 'noi', label: 'Trailing NOI (on the seller’s old taxes)', value: 1800000, format: 'usd' },
+        { name: 'old_tax', label: 'Old property tax', value: 160000, format: 'usd' },
+        { name: 'tax_rate', label: 'Tax rate on the price (illustrative)', value: 0.011, format: 'pct2' },
+      ],
+      steps: [
+        { name: 'reported', label: 'Reported cap rate', formula: '=noi/price', format: 'pct2' },
+        { name: 'new_tax', label: 'New tax at the sale price', formula: '=price*tax_rate', format: 'usd' },
+        { name: 'restated_noi', label: 'NOI with taxes reassessed', formula: '=noi+old_tax-new_tax', format: 'usd' },
+        { name: 'restated_cap', label: 'Restated cap rate', formula: '=restated_noi/price', format: 'pct2' },
+      ],
+    },
+    {
+      id: 'mkt-ex-weighted-pipeline',
+      title: 'Probability-weighted pipeline',
+      concept:
+        'Weight each pipeline project by a probability for its stage (under construction, approved, proposed): the analyst’s stated judgement, not a standard. Weighted pipeline = SUMPRODUCT(units, probabilities); years of supply = weighted pipeline / annual net absorption.',
+      given: [
+        { name: 'under_construction', label: 'Units under construction', value: 580, format: 'int' },
+        { name: 'approved', label: 'Units approved, not started', value: 320, format: 'int' },
+        { name: 'proposed', label: 'Units proposed', value: 640, format: 'int' },
+        { name: 'prob_approved', label: 'Probability for approved projects', value: 0.5, format: 'pct' },
+        { name: 'prob_proposed', label: 'Probability for proposed projects', value: 0.2, format: 'pct' },
+        { name: 'annual_absorption', label: 'Trailing annual net absorption', value: 520, format: 'int' },
+      ],
+      steps: [
+        { name: 'full_list', label: 'Full pipeline list', formula: '=under_construction+approved+proposed', format: 'int' },
+        { name: 'weighted', label: 'Probability-weighted pipeline', formula: '=under_construction+approved*prob_approved+proposed*prob_proposed', format: 'int' },
+        { name: 'years', label: 'Years of supply', formula: '=weighted/annual_absorption', format: 'num2' },
+      ],
+    },
+    {
+      id: 'mkt-ex-comp-pace',
+      title: 'Lease-up pace from comparable buildings',
+      concept:
+        'A comparable building’s pace is what it leased after opening: (occupied later - pre-leased at opening) / months. Average the comps’ paces, then months for the subject = (units x stabilised occupancy - its pre-leases) / pace. Adjust the pace for competing deliveries and concessions before relying on it.',
+      given: [
+        { name: 'pre_a', label: 'Comp A pre-leased at opening', value: 20, format: 'int' },
+        { name: 'occ_a', label: 'Comp A occupied later', value: 220, format: 'int' },
+        { name: 'months_a', label: 'Comp A months', value: 12, format: 'int' },
+        { name: 'pre_b', label: 'Comp B pre-leased at opening', value: 35, format: 'int' },
+        { name: 'occ_b', label: 'Comp B occupied later', value: 170, format: 'int' },
+        { name: 'months_b', label: 'Comp B months', value: 9, format: 'int' },
+        { name: 'units', label: 'Subject units', value: 240, format: 'int' },
+        { name: 'pre', label: 'Subject pre-leases', value: 30, format: 'int' },
+        { name: 'stab', label: 'Stabilised occupancy', value: 0.95, format: 'pct' },
+      ],
+      steps: [
+        { name: 'pace_a', label: 'Comp A pace per month', formula: '=(occ_a-pre_a)/months_a', format: 'num1' },
+        { name: 'pace_b', label: 'Comp B pace per month', formula: '=(occ_b-pre_b)/months_b', format: 'num1' },
+        { name: 'pace', label: 'Average pace', formula: '=(pace_a+pace_b)/2', format: 'num1' },
+        { name: 'months', label: 'Subject months to stabilise', formula: '=(units*stab-pre)/pace', format: 'num1' },
+      ],
+    },
   ],
   typeMix: {
     flashcard: 10,

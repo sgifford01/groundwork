@@ -4,7 +4,7 @@
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
-| Status now | `in-progress`: Chunk 1 (supply and demand, demand drivers, 18 questions) and chunk 2 (data sources, rent comps, 19 questions) built 2026-12-14. 39 of 70 |
+| Status now | `in-progress`: Chunk 1 (supply and demand, demand drivers, 18 questions), chunk 2 (data sources, rent comps, 19 questions) and chunk 3 (sale comps, absorption and pipeline, 19 questions) built 2026-12-14. 58 of 70 |
 | Build with | **Opus 5.5, high effort** |
 | Legal verification | Not required. Market data is never asserted as real (see section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -377,6 +377,66 @@ Do not average adjusted comps blindly. Give the most weight to the comp that nee
 | Weighted conclusion | `weighted` | `=adj_a*weight_a+adj_b*weight_b+adj_c*weight_c` | $2,708 |
 | Simple average, for comparison | `simple` | `=(adj_a+adj_b+adj_c)/3` | $2,715 |
 | Weighted less simple | `gap` | `=weighted-simple` | ($8) |
+
+#### Example 19: Restating a sale comp’s cap rate for reassessed taxes (`mkt-ex-reassessed-cap`)
+
+A seller’s trailing NOI carries the seller’s property tax. Where a sale resets the assessed value (in California the assessor reassesses to current fair market value on a change in ownership), add back the old tax and deduct the tax at the sale price before using the cap rate. The tax rate here is illustrative.
+
+| Given | Name | Value |
+|---|---|---:|
+| Sale price | `price` | $36,000,000 |
+| Trailing NOI (on the seller’s old taxes) | `noi` | $1,800,000 |
+| Old property tax | `old_tax` | $160,000 |
+| Tax rate on the price (illustrative) | `tax_rate` | 1.10% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Reported cap rate | `reported` | `=noi/price` | 5.00% |
+| New tax at the sale price | `new_tax` | `=price*tax_rate` | $396,000 |
+| NOI with taxes reassessed | `restated_noi` | `=noi+old_tax-new_tax` | $1,564,000 |
+| Restated cap rate | `restated_cap` | `=restated_noi/price` | 4.34% |
+
+#### Example 20: Probability-weighted pipeline (`mkt-ex-weighted-pipeline`)
+
+Weight each pipeline project by a probability for its stage (under construction, approved, proposed): the analyst’s stated judgement, not a standard. Weighted pipeline = SUMPRODUCT(units, probabilities); years of supply = weighted pipeline / annual net absorption.
+
+| Given | Name | Value |
+|---|---|---:|
+| Units under construction | `under_construction` | 580 |
+| Units approved, not started | `approved` | 320 |
+| Units proposed | `proposed` | 640 |
+| Probability for approved projects | `prob_approved` | 50% |
+| Probability for proposed projects | `prob_proposed` | 20% |
+| Trailing annual net absorption | `annual_absorption` | 520 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Full pipeline list | `full_list` | `=under_construction+approved+proposed` | 1,540 |
+| Probability-weighted pipeline | `weighted` | `=under_construction+approved*prob_approved+proposed*prob_proposed` | 868 |
+| Years of supply | `years` | `=weighted/annual_absorption` | 1.67 |
+
+#### Example 21: Lease-up pace from comparable buildings (`mkt-ex-comp-pace`)
+
+A comparable building’s pace is what it leased after opening: (occupied later - pre-leased at opening) / months. Average the comps’ paces, then months for the subject = (units x stabilised occupancy - its pre-leases) / pace. Adjust the pace for competing deliveries and concessions before relying on it.
+
+| Given | Name | Value |
+|---|---|---:|
+| Comp A pre-leased at opening | `pre_a` | 20 |
+| Comp A occupied later | `occ_a` | 220 |
+| Comp A months | `months_a` | 12 |
+| Comp B pre-leased at opening | `pre_b` | 35 |
+| Comp B occupied later | `occ_b` | 170 |
+| Comp B months | `months_b` | 9 |
+| Subject units | `units` | 240 |
+| Subject pre-leases | `pre` | 30 |
+| Stabilised occupancy | `stab` | 95% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Comp A pace per month | `pace_a` | `=(occ_a-pre_a)/months_a` | 16.7 |
+| Comp B pace per month | `pace_b` | `=(occ_b-pre_b)/months_b` | 15.0 |
+| Average pace | `pace` | `=(pace_a+pace_b)/2` | 15.8 |
+| Subject months to stabilise | `months` | `=(units*stab-pre)/pace` | 12.5 |
 <!-- EXAMPLES:END -->
 
 Also cover (add a worked example to `spec-data.ts` before building on each): paired-comp derivation of an adjustment value; rent per SF falling with unit size; office demand = new office jobs x SF per worker; weighted reconciliation of comps; a base/downside case sheet.
@@ -513,6 +573,11 @@ Market numbers are invented, so there is nothing to verify there. Statements abo
 - County of San Diego Assessor / Recorder / County Clerk (https://www.sdarcc.gov/): one office covering the Office of the Assessor (real property assessment, secured assessment roll) and the Office of the Recorder / County Clerk, with real estate ownership and title information. Used by the data lesson only.
 - **Not verified, so described only in general terms:** CoStar's public pages (costar.com/about) refused automated fetches again (HTTP 403). Questions call it "a paid commercial database" and attribute no definition, method or coverage to any provider. Broker reports are described as written by firms that earn fees from transactions (the fictional report discloses it), not as a statement about any real firm.
 - Every market figure in chunk 2 (household counts and margins, rents, concessions, sizes, adjustment values, absorption, pipeline) is an illustrative input.
+
+**Chunk 3, checked 2026-12-14:**
+
+- California State Board of Equalization, "Change in Ownership" FAQs (https://www.boe.ca.gov/proptaxes/faqs/changeinownership.htm): once a change in ownership is determined, Proposition 13 requires the assessor to reassess the property to its current fair market value as of the date ownership changed (only the transferred share is reassessed in a partial transfer). Used by `market-analysis-sale-comps-numeric-reassessed-cap`, which carries `verifiedAsOf: '2026-12-14'` and this URL, by the sale comps lesson (listed in its sources) and by worked example `mkt-ex-reassessed-cap`. The property tax RATE is not stated anywhere: every question uses an input labelled illustrative. The page does not cover supplemental assessments, so nothing says when the new tax starts.
+- **Not verified, so not stated:** no data provider's definition of pipeline stages, lease-up or concessions; the stages (under construction, approved, proposed) and their probabilities are presented as the analyst's own judgement. No real sale, building or project is named. Every price, NOI, unit count, pace, rent, concession and probability in chunk 3 is an illustrative input.
 
 Phrase source descriptions conservatively ("typically", "check the documentation"). Do not state real San Diego statistics. If a question needs a "what does this source say" answer, show an illustrative extract and ask the student to interpret it.
 
