@@ -379,6 +379,64 @@ export const SPEC: SpecData = {
         { name: 'market_share', label: 'San Diego share', formula: '=san_diego/total', format: 'pct1' },
       ],
     },
+    {
+      id: 'am-ex-concentration-sale',
+      title: 'How much to sell to bring a market under its limit',
+      concept:
+        'If the sale proceeds are reinvested in other markets, the fund’s value does not change, so the market must come down to limit x fund value: sale = market value - limit x fund value. (If the proceeds left the fund, the fund would shrink too and the sale would be larger.) Figures are illustrative.',
+      given: [
+        { name: 'fund', label: 'Fund value', value: 1400000000, format: 'usd' },
+        { name: 'market', label: 'Value in San Diego', value: 630000000, format: 'usd' },
+        { name: 'limit', label: 'Guideline: most in any one market (illustrative)', value: 0.35, format: 'pct' },
+      ],
+      steps: [
+        { name: 'share', label: 'San Diego share now', formula: '=market/fund', format: 'pct1' },
+        { name: 'allowed', label: 'Most San Diego may hold', formula: '=limit*fund', format: 'usd' },
+        { name: 'sale', label: 'San Diego property to sell (proceeds reinvested elsewhere)', formula: '=market-allowed', format: 'usd' },
+        { name: 'wrong', label: 'Wrong: limit applied to the San Diego holdings', formula: '=market*(1-limit)', format: 'usd' },
+      ],
+    },
+    {
+      id: 'am-ex-income-appreciation',
+      title: 'Income and appreciation return (one-year version)',
+      concept:
+        'An asset’s unlevered total return splits into income return (NOI / beginning value) and appreciation return ((ending value - beginning value - capital spending) / beginning value). Value bought with capital spending is not a gain. Index providers use more detailed formulas; this is the idea.',
+      given: [
+        { name: 'begin', label: 'Value at the start of the year', value: 52000000, format: 'usd' },
+        { name: 'ending', label: 'Value at the end of the year', value: 54184000, format: 'usd' },
+        { name: 'noi', label: 'NOI for the year', value: 2600000, format: 'usd' },
+        { name: 'capex', label: 'Capital spending', value: 624000, format: 'usd' },
+      ],
+      steps: [
+        { name: 'income', label: 'Income return', formula: '=noi/begin', format: 'pct2' },
+        { name: 'appreciation', label: 'Appreciation return', formula: '=(ending-begin-capex)/begin', format: 'pct2' },
+        { name: 'total', label: 'Total return', formula: '=income+appreciation', format: 'pct2' },
+        { name: 'wrong', label: 'Wrong: capital spending counted as appreciation', formula: '=(noi+ending-begin)/begin', format: 'pct2' },
+      ],
+    },
+    {
+      id: 'am-ex-asset-to-net',
+      title: 'From the asset return to the investor’s net return',
+      concept:
+        'Three returns sit on one portfolio: the asset-level unlevered return, the fund’s gross return after fund leverage, and the investors’ net return after the management fee and the promote above the pref. One-year simplification; illustrative terms.',
+      given: [
+        { name: 'capital', label: 'Investor capital', value: 100000000, format: 'usd' },
+        { name: 'unlevered', label: 'Unlevered return on the properties', value: 0.085, format: 'pct1' },
+        { name: 'ltv', label: 'Fund LTV', value: 0.35, format: 'pct' },
+        { name: 'debt_cost', label: 'Cost of the fund’s debt', value: 0.05, format: 'pct2' },
+        { name: 'fee', label: 'Management fee (% of capital)', value: 0.0125, format: 'pct2' },
+        { name: 'pref', label: 'Preferred return', value: 0.08, format: 'pct' },
+        { name: 'promote', label: 'Manager’s share above the pref', value: 0.2, format: 'pct' },
+      ],
+      steps: [
+        { name: 'gross', label: 'Gross return on the fund’s equity', formula: '=(unlevered-ltv*debt_cost)/(1-ltv)', format: 'pct2' },
+        { name: 'after_fee', label: 'Profit after the fee', formula: '=capital*gross-capital*fee', format: 'usd' },
+        { name: 'promote_amount', label: 'Promote', formula: '=MAX(0,after_fee-capital*pref)*promote', format: 'usd' },
+        { name: 'net', label: 'Net return to investors', formula: '=(after_fee-promote_amount)/capital', format: 'pct2' },
+        { name: 'leverage_effect', label: 'Added by fund leverage', formula: '=gross-unlevered', format: 'pct2' },
+        { name: 'drag', label: 'Taken by the fee and promote', formula: '=gross-net', format: 'pct2' },
+      ],
+    },
   ],
   typeMix: {
     flashcard: 9,

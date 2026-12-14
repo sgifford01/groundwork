@@ -349,7 +349,7 @@ export const CATEGORIES: Category[] = [
     slug: 'asset-management',
     title: 'Asset & Portfolio Management',
     tier: 'BIG',
-    status: 'in-progress',
+    status: 'built',
     summary:
       'What happens after closing: running the business plan for one property, and managing risk and return across a portfolio or fund.',
     bullets: [
