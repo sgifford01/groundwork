@@ -182,10 +182,10 @@ The owner asked (2026-11-14) for the hardest work to be done first, while the Fa
 
 | Step | Sessions | Model |
 |---|---|---|
-| 13 to 16 | `acquisitions` chunks 1 to 4 (21, 18, 15, 14 questions); chunk 1 done 2026-12-01 | Opus 5.5 high |
-| 17 to 20 | `market-analysis` chunks 1 to 4 (18, 19, 19, 12) | Opus 5.5 high |
+| 13 to 16 | `acquisitions` chunks 1 to 4 (21, 18, 15, 14 questions); chunks 1 to 3 done (2026-12-01, 2026-12-02, 2026-12-09) | Opus 5.5 high |
+| 17 to 20 | `market-analysis` chunks 1 to 4 (18, 19, 19, 12); chunk 1 done 2026-12-14 | Opus 5.5 high |
 | 21 to 24 | `asset-management` chunks 1 to 4 (18, 17, 17, 16) | Opus 5.5 high |
-| 25 to 26 | `capital-markets` chunks 1 and 2 (21, 17) | Opus 5.5 medium |
+| 25 to 26 | `capital-markets` chunks 1 and 2 (21, 17); chunk 1 done 2026-12-14 (built with Sonnet 5.5, medium, at the owner's request to save usage) | Opus 5.5 medium |
 | 27 | `construction` chunk 1 (22) | Opus 5.5 medium |
 
 If Fable time runs short, protect steps 1 to 5 in that order: they are the ones a weaker model is most likely to get wrong. Phases B and C can go in any order; categories do not depend on each other.
