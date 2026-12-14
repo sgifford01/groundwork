@@ -184,7 +184,7 @@ The owner asked (2026-11-14) for the hardest work to be done first, while the Fa
 |---|---|---|
 | 13 to 16 | `acquisitions` chunks 1 to 4 (21, 18, 15, 14 questions); all done (2026-12-01, 2026-12-02, 2026-12-09, 2026-12-14): the category is built | Opus 5.5 high |
 | 17 to 20 | `market-analysis` chunks 1 to 4 (18, 19, 19, 12); chunks 1 and 2 done 2026-12-14 | Opus 5.5 high |
-| 21 to 24 | `asset-management` chunks 1 to 4 (18, 17, 17, 16) | Opus 5.5 high |
+| 21 to 24 | `asset-management` chunks 1 to 4 (18, 17, 17, 16); chunk 1 done 2026-12-14 | Opus 5.5 high |
 | 25 to 26 | `capital-markets` chunks 1 and 2 (21, 17); both done 2026-12-14 (built with Sonnet 5.5, medium, at the owner's request to save usage): the category is built | Opus 5.5 medium |
 | 27 | `construction` chunk 1 (22) | Opus 5.5 medium |
 
