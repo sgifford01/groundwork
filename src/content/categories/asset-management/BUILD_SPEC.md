@@ -4,7 +4,7 @@
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
-| Status now | `in-progress`: Chunk 1 (who does what 6 more, budgets and variance 12 more; 18 questions) built 2026-12-14. Chunk 2 (capex planning 8, leasing strategy 9; 17 questions) built 2026-12-14. Chunk 3 (hold, sell or refinance 10, investor reporting 7; 17 questions) built 2026-12-14. 54 of 70 |
+| Status now | Chunk 1 (who does what 6 more, budgets and variance 12 more; 18 questions) built 2026-12-14. Chunk 2 (capex planning 8, leasing strategy 9; 17 questions) built 2026-12-14. Chunk 3 (hold, sell or refinance 10, investor reporting 7; 17 questions) built 2026-12-14. Chunk 4 (portfolio and fund strategy 9, fund returns and benchmarks 6, the timed capstone `asset-management-case-timed-clairemont-heights`; 16 questions) built 2026-12-14. **`built`: 70 of 70** |
 | Build with | **Opus 5.5, high effort** |
 | Legal verification | Not required. Benchmark descriptions must be verified (section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -459,6 +459,64 @@ Diversification is measured by shares of value: by property type, by market, and
 | Apartments share | `apartment_share` | `=apartments/total` | 63.6% |
 | Largest asset share | `largest_share` | `=largest_asset/total` | 20.0% |
 | San Diego share | `market_share` | `=san_diego/total` | 55.0% |
+
+#### Example 21: How much to sell to bring a market under its limit (`am-ex-concentration-sale`)
+
+If the sale proceeds are reinvested in other markets, the fund’s value does not change, so the market must come down to limit x fund value: sale = market value - limit x fund value. (If the proceeds left the fund, the fund would shrink too and the sale would be larger.) Figures are illustrative.
+
+| Given | Name | Value |
+|---|---|---:|
+| Fund value | `fund` | $1,400,000,000 |
+| Value in San Diego | `market` | $630,000,000 |
+| Guideline: most in any one market (illustrative) | `limit` | 35% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| San Diego share now | `share` | `=market/fund` | 45.0% |
+| Most San Diego may hold | `allowed` | `=limit*fund` | $490,000,000 |
+| San Diego property to sell (proceeds reinvested elsewhere) | `sale` | `=market-allowed` | $140,000,000 |
+| Wrong: limit applied to the San Diego holdings | `wrong` | `=market*(1-limit)` | $409,500,000 |
+
+#### Example 22: Income and appreciation return (one-year version) (`am-ex-income-appreciation`)
+
+An asset’s unlevered total return splits into income return (NOI / beginning value) and appreciation return ((ending value - beginning value - capital spending) / beginning value). Value bought with capital spending is not a gain. Index providers use more detailed formulas; this is the idea.
+
+| Given | Name | Value |
+|---|---|---:|
+| Value at the start of the year | `begin` | $52,000,000 |
+| Value at the end of the year | `ending` | $54,184,000 |
+| NOI for the year | `noi` | $2,600,000 |
+| Capital spending | `capex` | $624,000 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Income return | `income` | `=noi/begin` | 5.00% |
+| Appreciation return | `appreciation` | `=(ending-begin-capex)/begin` | 3.00% |
+| Total return | `total` | `=income+appreciation` | 8.00% |
+| Wrong: capital spending counted as appreciation | `wrong` | `=(noi+ending-begin)/begin` | 9.20% |
+
+#### Example 23: From the asset return to the investor’s net return (`am-ex-asset-to-net`)
+
+Three returns sit on one portfolio: the asset-level unlevered return, the fund’s gross return after fund leverage, and the investors’ net return after the management fee and the promote above the pref. One-year simplification; illustrative terms.
+
+| Given | Name | Value |
+|---|---|---:|
+| Investor capital | `capital` | $100,000,000 |
+| Unlevered return on the properties | `unlevered` | 8.5% |
+| Fund LTV | `ltv` | 35% |
+| Cost of the fund’s debt | `debt_cost` | 5.00% |
+| Management fee (% of capital) | `fee` | 1.25% |
+| Preferred return | `pref` | 8% |
+| Manager’s share above the pref | `promote` | 20% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Gross return on the fund’s equity | `gross` | `=(unlevered-ltv*debt_cost)/(1-ltv)` | 10.38% |
+| Profit after the fee | `after_fee` | `=capital*gross-capital*fee` | $9,134,615 |
+| Promote | `promote_amount` | `=MAX(0,after_fee-capital*pref)*promote` | $226,923 |
+| Net return to investors | `net` | `=(after_fee-promote_amount)/capital` | 8.91% |
+| Added by fund leverage | `leverage_effect` | `=gross-unlevered` | 1.88% |
+| Taken by the fee and promote | `drag` | `=gross-net` | 1.48% |
 <!-- EXAMPLES:END -->
 
 ## 5. Common misconceptions
@@ -576,6 +634,13 @@ Diversification is measured by shares of value: by property type, by market, and
 | Definitions of time-weighted and money-weighted (IRR) returns if attributed to a standard | CFA Institute GIPS materials, or describe generically without attribution |
 | Any numeric characterisation of strategies (typical leverage or return bands) | Do not present as fact. Use the illustrative ranges in section 10 and label them |
 | Any current index return or level | Do not state one |
+
+**Verified 2026-12-14 (chunk 4).** NCREIF's site (ncreif.org/indices/index-returns/) points to its Data, Index and Products Guide for index definitions; the guide was read in full (https://ncreif.org/__static/jdj5jdewjenkzertexy1sktwwwu4mzvx/NCREIF-Data-and-Products-Guide-2026.pdf):
+
+- **NPI:** a quarterly index tracking core institutional property markets in the US; operating properties acquired at least in part on behalf of tax-exempt institutions and held in a fiduciary environment; each property's return weighted by its market value; properties with leverage are included but all returns are reported on an unleveraged basis; a sold property enters at its actual sale price rather than its appraised value. Used in `asset-management-fund-returns-flashcard-npi`, `-docreview-fact-sheet` and the fund returns lesson.
+- **NFI-ODCE:** a capitalization-weighted (by net invested capital), gross of fee, time-weighted return index of open-end diversified core equity funds; equal-weighted and net of fee returns are also published; inclusion rules cap leverage and require diversification by property type and region. Open-end funds are "generally defined as infinite-life vehicles" whose investors can enter or exit periodically, subject to contribution and redemption requests. Used in `-flashcard-odce`, `-mcq-time-vs-money-weighted`, `asset-management-portfolio-flashcard-fund-vehicles` and both lessons.
+- **ODCE returns include leverage and cash:** NCREIF's NFI-ODCE release for the third quarter of 2026 (https://ncreif.org/__static/jdj5jdewjepns3jknxbot2lvsy5hugpx/NFI-ODCE-Press-Release-for-3Q2026.pdf) says its returns measure fund-level performance and so reflect leverage and other investments, including cash. Used in `-flashcard-odce`.
+- **Not verified, so described generically:** time-weighted vs. money-weighted returns (no attribution to GIPS); the NPI's income and appreciation formula (the income-appreciation question uses a simple one-year version and says index providers use more detailed formulas). No index level or return, and no leverage cap figure, is stated anywhere. Strategy descriptions use characteristics only.
 
 ## 12. Concept ownership
 
