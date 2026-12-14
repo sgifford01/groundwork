@@ -4,7 +4,7 @@
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
-| Status now | `in-progress`: Chunk 1 (who does what 6 more, budgets and variance 12 more; 18 questions) built 2026-12-14. 20 of 70 |
+| Status now | `in-progress`: Chunk 1 (who does what 6 more, budgets and variance 12 more; 18 questions) built 2026-12-14. Chunk 2 (capex planning 8, leasing strategy 9; 17 questions) built 2026-12-14. 37 of 70 |
 | Build with | **Opus 5.5, high effort** |
 | Legal verification | Not required. Benchmark descriptions must be verified (section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -214,7 +214,75 @@ A new lease at a higher rent is not automatically better: count vacancy, turn co
 | Renewal advantage in year one | `advantage` | `=renew_income-new_income` | $5,300 |
 | New rent needed to break even | `breakeven_rent` | `=(renew_income+turn_cost)/(12-vacant_months-free_months)` | $3,380 |
 
-#### Example 9: Hold or sell: the return on staying in (`am-ex-hold-sell`)
+#### Example 9: A renovation programme phased over three years (`am-ex-capex-phasing`)
+
+Units renovated during a year earn the premium from the following year, so NOI lags the spend by a year. Value the programme on stabilised NOI (year 4, once every unit is earning), against the total spend.
+
+| Given | Name | Value |
+|---|---|---:|
+| Units renovated in year 1 | `units_a` | 60 |
+| Units renovated in year 2 | `units_b` | 70 |
+| Units renovated in year 3 | `units_c` | 50 |
+| Rent premium per unit per month | `premium` | $190 |
+| Renovation cost per unit | `cost` | $16,000 |
+| Cap rate (illustrative) | `cap` | 5.00% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Incremental NOI, year 2 | `noi_two` | `=units_a*premium*12` | $136,800 |
+| Incremental NOI, year 3 | `noi_three` | `=(units_a+units_b)*premium*12` | $296,400 |
+| Incremental NOI, year 4 (stabilised) | `noi_four` | `=(units_a+units_b+units_c)*premium*12` | $410,400 |
+| Total spend | `spend` | `=(units_a+units_b+units_c)*cost` | $2,880,000 |
+| Value created at the cap rate | `value` | `=noi_four/cap` | $8,208,000 |
+| Value created less total spend | `profit` | `=value-spend` | $5,328,000 |
+| Wrong: valuing year 3 NOI | `wrong_value` | `=noi_three/cap` | $5,928,000 |
+
+*Note.* Year 1 earns no premium at all: its units are still being renovated. Valuing year 3 NOI leaves out the last phase.
+
+#### Example 10: Replacement reserve per unit (`am-ex-reserve`)
+
+A replacement reserve saves for each building component evenly over the years of life it has left. Annual contribution = sum of (replacement cost / remaining life); shown per unit per year to compare properties. Figures are illustrative.
+
+| Given | Name | Value |
+|---|---|---:|
+| Units | `units` | 132 |
+| Roofs: replacement cost | `roof_cost` | $540,000 |
+| Roofs: years left | `roof_life` | 10 |
+| Boilers: replacement cost | `boiler_cost` | $260,000 |
+| Boilers: years left | `boiler_life` | 5 |
+| Parking lot: replacement cost | `paving_cost` | $180,000 |
+| Parking lot: years left | `paving_life` | 4 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Annual contribution | `annual` | `=roof_cost/roof_life+boiler_cost/boiler_life+paving_cost/paving_life` | $151,000 |
+| Per unit per year | `per_unit` | `=annual/units` | $1,144 |
+| Wrong: total cost / total of the lives, per unit | `wrong` | `=(roof_cost+boiler_cost+paving_cost)/(roof_life+boiler_life+paving_life)/units` | $391 |
+
+*Note.* Adding the lives together spreads the short-lived items over far too many years and under-reserves.
+
+#### Example 11: Raise rents or hold occupancy? (`am-ex-rent-occupancy`)
+
+A rent increase applies only to the units that stay occupied. Compare annual revenue before and after (units x occupancy x rent x 12); percentage changes in rent and occupancy do not simply subtract.
+
+| Given | Name | Value |
+|---|---|---:|
+| Units | `units` | 220 |
+| Average rent per month | `rent` | $2,700 |
+| Occupancy now | `occ` | 96% |
+| Proposed rent increase | `inc` | 6% |
+| Expected occupancy after the increase | `occ_new` | 90% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Annual revenue now | `before` | `=units*occ*rent*12` | $6,842,880 |
+| Annual revenue after the increase | `after` | `=units*occ_new*rent*(1+inc)*12` | $6,800,112 |
+| Change in annual revenue | `change` | `=after-before` | ($42,768) |
+| Change as % of revenue now | `change_pct` | `=change/before` | (0.6%) |
+
+*Note.* Rent rises and occupancy falls by the same number of points, yet revenue falls: the increase is earned only on the units that remain, while the lost units take all of their rent with them.
+
+#### Example 12: Hold or sell: the return on staying in (`am-ex-hold-sell`)
 
 The equity at stake in a hold decision is what you would net by selling TODAY, not what was invested originally. The IRR of holding is the return on that forgone cash from future cash flows and a later sale. Sell if it is below what the money could earn elsewhere at similar risk.
 
@@ -236,7 +304,7 @@ The equity at stake in a hold decision is what you would net by selling TODAY, n
 
 *Note.* Using the ORIGINAL equity instead of today’s net proceeds is the classic error (sunk cost). A negative spread argues for selling; a positive one for holding.
 
-#### Example 10: Refinance instead of selling (`am-ex-refi-vs-sell`)
+#### Example 13: Refinance instead of selling (`am-ex-refi-vs-sell`)
 
 A cash-out refinance returns capital without a sale: proceeds = new loan - old loan - costs. The owner keeps the asset and its risk, with more debt on it.
 
@@ -255,7 +323,7 @@ A cash-out refinance returns capital without a sale: proceeds = new loan - old l
 | Share of original equity returned | `returned` | `=cash_out/equity_invested` | 37.2% |
 | Equity left in the property | `equity_left` | `=value-new_loan` | $16,400,000 |
 
-#### Example 11: Same-store NOI growth (`am-ex-same-store`)
+#### Example 14: Same-store NOI growth (`am-ex-same-store`)
 
 To judge operations, compare only properties owned in both periods ("same store"). Acquisitions and sales distort a total.
 
@@ -270,7 +338,7 @@ To judge operations, compare only properties owned in both periods ("same store"
 | Same-store growth | `same_growth` | `=same_now/same_prior-1` | 4.0% |
 | Total NOI growth (misleading) | `total_growth` | `=(same_now+acquired_now)/same_prior-1` | 16.5% |
 
-#### Example 12: How fund leverage changes returns (`am-ex-fund-leverage`)
+#### Example 15: How fund leverage changes returns (`am-ex-fund-leverage`)
 
 Levered return = (unlevered return - LTV x cost of debt) / (1 - LTV). Leverage magnifies the gap between the asset return and the cost of debt, in both directions.
 
@@ -288,7 +356,7 @@ Levered return = (unlevered return - LTV x cost of debt) / (1 - LTV). Leverage m
 | Boost in the good year | `boost` | `=levered-unlevered` | 1.0% |
 | Extra loss in the bad year | `drag` | `=levered_bad-bad_year` | (7.0%) |
 
-#### Example 13: Gross vs. net fund return (one-year simplification) (`am-ex-gross-net`)
+#### Example 16: Gross vs. net fund return (one-year simplification) (`am-ex-gross-net`)
 
 Investors receive the net return: the gross return less the management fee and the manager’s share of profit above a preferred return. This one-year version shows the mechanics; real funds compute it over the fund life.
 
@@ -309,7 +377,7 @@ Investors receive the net return: the gross return less the management fee and t
 | Net return to investors | `net` | `=(after_fee-promote_amount)/capital` | 10.8% |
 | Gross-to-net spread | `drag` | `=gross-net` | 2.2% |
 
-#### Example 14: Portfolio concentration (`am-ex-concentration`)
+#### Example 17: Portfolio concentration (`am-ex-concentration`)
 
 Diversification is measured by shares of value: by property type, by market, and by single asset. A portfolio whose largest position or market is a large share of the total carries concentration risk.
 
