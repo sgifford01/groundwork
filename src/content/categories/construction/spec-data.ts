@@ -159,6 +159,42 @@ export const SPEC: SpecData = {
         { name: 'float_d', label: 'Float on task D', formula: '=duration-path_two', format: 'int' },
       ],
     },
+    {
+      id: 'con-ex-float-parallel',
+      title: 'Float on a parallel task',
+      concept:
+        'When a task runs in parallel with a chain of other tasks, its float is the gap between the two chains. Tasks that come before both and after both are on every route, so they do not affect the comparison.',
+      given: [
+        { name: 'task_a', label: 'A: foundations (months)', value: 3, format: 'int' },
+        { name: 'task_b', label: 'B: structure, after A', value: 5, format: 'int' },
+        { name: 'task_c', label: 'C: envelope, after B', value: 4, format: 'int' },
+        { name: 'task_d', label: 'D: site utilities, after A', value: 4, format: 'int' },
+        { name: 'task_e', label: 'E: interiors, after C and D', value: 4, format: 'int' },
+      ],
+      steps: [
+        { name: 'chain', label: 'Chain B then C', formula: '=task_b+task_c', format: 'int' },
+        { name: 'duration', label: 'Project duration (A, longer chain, E)', formula: '=task_a+MAX(chain,task_d)+task_e', format: 'int' },
+        { name: 'float_d', label: 'Float on task D', formula: '=chain-task_d', format: 'int' },
+      ],
+    },
+    {
+      id: 'con-ex-pay-months',
+      title: 'Three months of pay applications',
+      concept:
+        'Each month restarts from the cumulative position. The owner has already paid last month’s earned-less-retainage figure, so this month’s payment is the new earned-less-retainage figure minus that.',
+      given: [
+        { name: 'contract', label: 'Contract sum', value: 24000000, format: 'usd' },
+        { name: 'retainage_pct', label: 'Retainage (per the contract)', value: 0.05, format: 'pct' },
+        { name: 'pct_one', label: 'Cumulative complete, month 1', value: 0.12, format: 'pct' },
+        { name: 'pct_two', label: 'Cumulative complete, month 2', value: 0.31, format: 'pct' },
+      ],
+      steps: [
+        { name: 'earned_one', label: 'Month 1 earned less retainage', formula: '=contract*pct_one*(1-retainage_pct)', format: 'usd' },
+        { name: 'earned_two', label: 'Month 2 earned less retainage', formula: '=contract*pct_two*(1-retainage_pct)', format: 'usd' },
+        { name: 'due_two', label: 'Month 2 payment due', formula: '=earned_two-earned_one', format: 'usd' },
+        { name: 'held_two', label: 'Retainage held after month 2', formula: '=contract*pct_two*retainage_pct', format: 'usd' },
+      ],
+    },
   ],
   typeMix: {
     flashcard: 5,
@@ -172,6 +208,6 @@ export const SPEC: SpecData = {
   },
   chunks: [
     { title: 'Chunk 0: seeds (done)', items: 2, scope: 'construction-draws-docreview-pay-application, construction-changes-grid-contingency-drawdown' },
-    { title: 'Chunk 1', items: 22, scope: 'Everything else: construction-costs (6), construction-delivery (5), construction-changes (3 more), construction-draws (4 more), construction-schedule (4); set status to built' },
+    { title: 'Chunk 1 (done 2026-12-14)', items: 22, scope: 'Everything else: construction-costs (6), construction-delivery (5), construction-changes (3 more), construction-draws (4 more), construction-schedule (4); set status to built' },
   ],
 };
