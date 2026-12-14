@@ -1,4 +1,5 @@
 /** Machine-checked data for acquisitions/BUILD_SPEC.md. After editing, run `npm run sync-specs`. Figures are illustrative; tax and fee rates are placeholders to verify. */
+import { dateToSerial } from '../../../engine/format';
 import type { SpecData } from '../specs';
 
 export const SPEC: SpecData = {
@@ -251,6 +252,41 @@ export const SPEC: SpecData = {
         { name: 'ltc', label: 'Loan to total cost', formula: '=loan/uses', format: 'pct1' },
       ],
     },
+    {
+      id: 'acq-ex-transfer-tax',
+      title: 'County documentary transfer tax',
+      concept:
+        'The County of San Diego charges documentary transfer tax at $0.55 for each $500 or fraction of $500 (County Recorder’s fee schedule effective January 1, 2027, checked 2026-12-14). Count the $500 blocks, rounding a part-block up. The example property is in unincorporated San Diego County; a city with its own transfer tax adds rules not covered here.',
+      given: [
+        { name: 'price', label: 'Price (illustrative)', value: 15401250, format: 'usd' },
+        { name: 'rate', label: 'County tax per $500 or fraction (checked 2026-12-14)', value: 0.55, format: 'usd2' },
+      ],
+      steps: [
+        { name: 'blocks', label: '$500 blocks, part-block rounded up', formula: '=ROUNDUP(price/500,0)', format: 'int' },
+        { name: 'tax', label: 'Documentary transfer tax', formula: '=blocks*rate', format: 'usd2' },
+        { name: 'share', label: 'As % of the price', formula: '=tax/price', format: 'pct2' },
+      ],
+    },
+    {
+      id: 'acq-ex-deal-calendar',
+      title: 'A deal calendar from the contract’s day counts',
+      concept:
+        'Each date hangs off an earlier event: diligence counts from signing, closing from the end of diligence, the extension from the scheduled closing. An outside date in months uses EDATE, because months are not all 30 days. All terms are from a fictional agreement.',
+      given: [
+        { name: 'signed', label: 'Purchase agreement signed', value: dateToSerial(2027, 3, 8), format: 'date' },
+        { name: 'dd_days', label: 'Diligence period (days after signing)', value: 30, format: 'int' },
+        { name: 'close_days', label: 'Closing (days after diligence ends)', value: 30, format: 'int' },
+        { name: 'ext_days', label: 'Extension used (days)', value: 15, format: 'int' },
+        { name: 'outside_months', label: 'Outside date (months after signing)', value: 4, format: 'int' },
+      ],
+      steps: [
+        { name: 'hard', label: 'Diligence ends; the deposit goes hard', formula: '=signed+dd_days', format: 'date' },
+        { name: 'closing', label: 'Closing with the extension', formula: '=hard+close_days+ext_days', format: 'date' },
+        { name: 'outside', label: 'Outside date', formula: '=EDATE(signed,outside_months)', format: 'date' },
+        { name: 'cushion', label: 'Days to spare before the outside date', formula: '=outside-closing', format: 'int' },
+        { name: 'hard_days', label: 'Days the deposit is hard before closing', formula: '=closing-hard', format: 'int' },
+      ],
+    },
   ],
   typeMix: {
     flashcard: 9,
@@ -270,8 +306,8 @@ export const SPEC: SpecData = {
   chunks: [
     { title: 'Chunk 0: seeds (done)', items: 2, scope: 'acquisitions-underwriting-docreview-t12-normalise, acquisitions-prorations-grid-closing-credits' },
     { title: 'Chunk 1 (done 2026-12-01)', items: 21, scope: 'acquisitions-sourcing (8) and acquisitions-underwriting (13 more)' },
-    { title: 'Chunk 2', items: 18, scope: 'acquisitions-contracts (9) and acquisitions-diligence (9)' },
-    { title: 'Chunk 3', items: 15, scope: 'acquisitions-ic-memo (6) and acquisitions-escrow-title (9)' },
-    { title: 'Chunk 4', items: 14, scope: 'acquisitions-prorations (9 more), acquisitions-timeline (4) and the capstone acquisitions-case (1); set status to built' },
+    { title: 'Chunk 2 (done 2026-12-02)', items: 18, scope: 'acquisitions-contracts (9) and acquisitions-diligence (9)' },
+    { title: 'Chunk 3 (done 2026-12-09)', items: 15, scope: 'acquisitions-ic-memo (6) and acquisitions-escrow-title (9)' },
+    { title: 'Chunk 4 (done 2026-12-14)', items: 14, scope: 'acquisitions-prorations (9 more), acquisitions-timeline (4) and the capstone acquisitions-case (1); set status to built' },
   ],
 };

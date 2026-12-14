@@ -4,7 +4,7 @@
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
-| Status now | `in-progress`: Chunk 1 (sourcing and underwriting, 21 questions) built 2026-12-01; Chunk 2 (contracts and diligence, 18 questions) built 2026-12-02; Chunk 3 (IC memo, escrow and title, 15 questions) built 2026-12-09. 56 of 70 |
+| Status now | `built`: Chunk 1 (sourcing and underwriting, 21 questions) built 2026-12-01; Chunk 2 (contracts and diligence, 18 questions) built 2026-12-02; Chunk 3 (IC memo, escrow and title, 15 questions) built 2026-12-09; Chunk 4 (prorations, timeline and the capstone, 14 questions) built 2026-12-14. 70 of 70 |
 | Build with | **Opus 5.5, high effort** |
 | Legal verification | Category flag is off, but several facts about California practice must be verified and dated (section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -322,6 +322,41 @@ Uses: price, closing costs, initial reserves. Sources: loan and equity. Equity i
 | Equity required | `equity` | `=uses-loan` | $8,159,975 |
 | Cash to wire at closing | `wire` | `=equity-deposit-credits` | $7,578,427 |
 | Loan to total cost | `ltc` | `=loan/uses` | 62.2% |
+
+#### Example 15: County documentary transfer tax (`acq-ex-transfer-tax`)
+
+The County of San Diego charges documentary transfer tax at $0.55 for each $500 or fraction of $500 (County Recorder’s fee schedule effective January 1, 2027, checked 2026-12-14). Count the $500 blocks, rounding a part-block up. The example property is in unincorporated San Diego County; a city with its own transfer tax adds rules not covered here.
+
+| Given | Name | Value |
+|---|---|---:|
+| Price (illustrative) | `price` | $15,401,250 |
+| County tax per $500 or fraction (checked 2026-12-14) | `rate` | $0.55 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| $500 blocks, part-block rounded up | `blocks` | `=ROUNDUP(price/500,0)` | 30,803 |
+| Documentary transfer tax | `tax` | `=blocks*rate` | $16,941.65 |
+| As % of the price | `share` | `=tax/price` | 0.11% |
+
+#### Example 16: A deal calendar from the contract’s day counts (`acq-ex-deal-calendar`)
+
+Each date hangs off an earlier event: diligence counts from signing, closing from the end of diligence, the extension from the scheduled closing. An outside date in months uses EDATE, because months are not all 30 days. All terms are from a fictional agreement.
+
+| Given | Name | Value |
+|---|---|---:|
+| Purchase agreement signed | `signed` | 3/8/2027 |
+| Diligence period (days after signing) | `dd_days` | 30 |
+| Closing (days after diligence ends) | `close_days` | 30 |
+| Extension used (days) | `ext_days` | 15 |
+| Outside date (months after signing) | `outside_months` | 4 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Diligence ends; the deposit goes hard | `hard` | `=signed+dd_days` | 4/7/2027 |
+| Closing with the extension | `closing` | `=hard+close_days+ext_days` | 5/22/2027 |
+| Outside date | `outside` | `=EDATE(signed,outside_months)` | 7/8/2027 |
+| Days to spare before the outside date | `cushion` | `=outside-closing` | 47 |
+| Days the deposit is hard before closing | `hard_days` | `=closing-hard` | 45 |
 <!-- EXAMPLES:END -->
 
 ## 5. Common misconceptions
@@ -452,6 +487,13 @@ The seed question `acquisitions-underwriting-docreview-t12-normalise` says a Cal
 
 **Escrow and title, checked 2026-12-09 (Chunk 3):** DFPI's "About the Escrow Law" page (https://dfpi.ca.gov/escrow-and-mortgage-industries-placeholder/about-the-escrow-law/) and "General Definitions" page say DFPI licenses and regulates escrow agents under the Escrow Law (Financial Code, Division 6, from section 17000); define an escrow as a neutral third party holding documents (and money) until the parties' instructions are met; and list four exempt groups (banks, trust companies, savings institutions, credit unions and insurance companies under their own laws; attorneys with a bona fide client in the transaction who are not in the escrow business; businesses preparing abstracts or title searches for title insurance; licensed real estate brokers in transactions where they are an agent or party). The DFPI Escrow Agents page showed "Updated: December 3, 2026". **No DFPI page says escrow companies (rather than attorneys) customarily close California deals, so no question says so.** CLTA's consumer pages (https://www.clta.org/consumer1.html, updated January 2019; https://www.clta.org/consumer8.html, updated November 2019) and ALTA's https://www.homeclosing101.org/protect-your-property-rights/ (no date shown) say title insurance protects against defects existing in title, effective on the policy date, not ones created after it; an owner's policy lasts as long as the owner or heirs have an interest and is usually issued in the amount of the purchase; a lender's policy insures the lender's lien priority and does not protect the buyer; a preliminary report is an offer to insure listing the recorded matters (exceptions) a policy would not cover, not a complete history or a representation of title. **Neither source describes standard vs. extended coverage, so no question does.** Questions that state these facts carry `verifiedAsOf: '2026-12-09'` and the source URL.
 
+**Chunk 4, checked 2026-12-14:**
+
+- **Reassessment (re-checked, unchanged):** the BOE page https://www.boe.ca.gov/proptaxes/faqs/changeinownership.htm still says that after a change in ownership Proposition 13 requires the county assessor to reassess the property to its current fair market value as of the date ownership changed, and that the legislature has created exclusions (no last-updated date on the page). The capstone `acquisitions-case-timed-linda-vista` states it and carries this source; the earlier questions keep their 2026-12-01 date.
+- **Documentary transfer tax:** the San Diego County Assessor/Recorder/County Clerk's "Recorder/County Clerk Fee Schedule" (https://www.sdarcc.gov/content/dam/arcc/recorder-county-clerk/forms/Recorder%20County%20Clerk%20Fee%20Schedule.pdf, "Rev: 11/18/2026", "Effective January 1, 2027") lists "Documentary transfer tax per $500.00 (or a fraction thereof) $0.55", citing RTC 11911 and county ordinance 9889. The City of San Diego's Municipal Code, Chapter 3, Article 7, Division 1 (https://docs.sandiego.gov/municode/MuniCodeChapter03/Ch03Art07Division01.pdf, read with macOS PDFKit as the Entitlements spec describes), section 37.0102, imposes its own tax at $0.275 for each $500 or fractional part of the consideration or value, exclusive of liens remaining, when it exceeds $100. **Not verified:** how a city's tax is credited against the county's (Revenue and Taxation Code sections 11911 and 11931): leginfo.legislature.ca.gov answered every request with a browser check, which was not bypassed. So every transfer tax sum is on a property in unincorporated San Diego County (Spring Valley, Lakeside) at the county rate only, and no question states a combined city and county rate or the lien exclusion; the questions say "in this deal the tax is charged on the full price". Who pays it is a term of the fictional contract. Questions: `acquisitions-prorations-grid-closing-costs`, `-numeric-transfer-tax`.
+- **Property tax calendar:** the San Diego County Treasurer-Tax Collector's Tax Collection page (https://www.sdttc.com/content/ttc/en/tax-collection.html, no date shown) says the fiscal year extends from July 1 through June 30; the first installment is for the period July 1 through December 31, due November 1 and delinquent after December 10 (10% penalty); the second is due February 1 and delinquent after April 10 (10% penalty plus a $10 cost). The Secured Property Taxes page says the same. Questions: `acquisitions-prorations-grid-tax-both-ways`, `-errorhunt-tax` (and the capstone uses the period). The base tax rate and voter-approved charges were not needed: tax rates stay illustrative inputs.
+- **Security deposits:** the California Attorney General's "Know Your Rights as a California Tenant: Security Deposits" (https://www.oag.ca.gov/system/files/media/Know-Your-Rights-Security-Deposits-English.pdf, citing Civil Code section 1950.5) says a security deposit belongs to the tenant, and that if a landlord sells the property it must either return the deposit or give it to the new owner to hold. Civil Code 1950.5 itself could not be opened (same leginfo browser check), so the questions state only what the Attorney General's guide says. Questions: `acquisitions-prorations-mcq-security-deposits`, `-grid-settlement-statement`, `-errorhunt-settlement`.
+
 Customs (who pays for the owner's title policy, escrow fee splits) vary by county: say "by local custom, often" or make it a term of the fictional contract.
 
 ## 12. Concept ownership
@@ -489,9 +531,9 @@ None. Uses existing types; `docreview` supports both tables (T-12, settlement fi
 |---|---:|---|
 | Chunk 0: seeds (done) | 2 | acquisitions-underwriting-docreview-t12-normalise, acquisitions-prorations-grid-closing-credits |
 | Chunk 1 (done 2026-12-01) | 21 | acquisitions-sourcing (8) and acquisitions-underwriting (13 more) |
-| Chunk 2 | 18 | acquisitions-contracts (9) and acquisitions-diligence (9) |
-| Chunk 3 | 15 | acquisitions-ic-memo (6) and acquisitions-escrow-title (9) |
-| Chunk 4 | 14 | acquisitions-prorations (9 more), acquisitions-timeline (4) and the capstone acquisitions-case (1); set status to built |
+| Chunk 2 (done 2026-12-02) | 18 | acquisitions-contracts (9) and acquisitions-diligence (9) |
+| Chunk 3 (done 2026-12-09) | 15 | acquisitions-ic-memo (6) and acquisitions-escrow-title (9) |
+| Chunk 4 (done 2026-12-14) | 14 | acquisitions-prorations (9 more), acquisitions-timeline (4) and the capstone acquisitions-case (1); set status to built |
 | **Total** | **70** | |
 <!-- CHUNKS:END -->
 
