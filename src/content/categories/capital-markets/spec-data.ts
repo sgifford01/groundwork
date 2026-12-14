@@ -237,6 +237,42 @@ export const SPEC: SpecData = {
         { name: 'wipeout', label: 'Fall in value that wipes it out', formula: '=1-mezz_attach', format: 'pct1' },
       ],
     },
+    {
+      id: 'cap-ex-in-place-noi',
+      title: 'Debt yield on in-place NOI, not the pro forma',
+      concept:
+        'A lender sizes on the income the building earns, not on the sponsor’s projection. The largest loan the debt yield test allows is in-place NOI divided by the minimum debt yield.',
+      given: [
+        { name: 'inplace', label: 'In-place NOI', value: 2200000, format: 'usd' },
+        { name: 'uplift', label: 'Pro forma uplift', value: 0.12, format: 'pct' },
+        { name: 'min_dy', label: 'Minimum debt yield', value: 0.09, format: 'pct1' },
+      ],
+      steps: [
+        { name: 'loan_inplace', label: 'Loan on in-place NOI', formula: '=inplace/min_dy', format: 'usd' },
+        { name: 'loan_proforma', label: 'Loan the pro forma would imply', formula: '=inplace*(1+uplift)/min_dy', format: 'usd' },
+        { name: 'gap', label: 'Gap the sponsor must close another way', formula: '=loan_proforma-loan_inplace', format: 'usd' },
+      ],
+    },
+    {
+      id: 'cap-ex-cash-in-refi',
+      title: 'Refinance with a prepayment penalty: cash out or cash in',
+      concept:
+        'The old loan, the prepayment penalty and the closing costs come off the new loan first. If they exceed it, equity must bring cash to the closing.',
+      given: [
+        { name: 'value', label: 'Stabilised value', value: 45000000, format: 'usd' },
+        { name: 'max_ltv', label: 'Maximum LTV', value: 0.6, format: 'pct' },
+        { name: 'payoff', label: 'Payoff of the existing loan', value: 28000000, format: 'usd' },
+        { name: 'penalty_pct', label: 'Prepayment penalty (% of payoff)', value: 0.02, format: 'pct' },
+        { name: 'cost_pct', label: 'Closing costs (% of new loan)', value: 0.01, format: 'pct2' },
+      ],
+      steps: [
+        { name: 'new_loan', label: 'New loan', formula: '=value*max_ltv', format: 'usd' },
+        { name: 'penalty', label: 'Prepayment penalty', formula: '=payoff*penalty_pct', format: 'usd' },
+        { name: 'costs', label: 'Closing costs', formula: '=new_loan*cost_pct', format: 'usd' },
+        { name: 'net', label: 'Net cash out (negative = cash in)', formula: '=new_loan-payoff-penalty-costs', format: 'usd' },
+        { name: 'cash_in', label: 'Cash equity must bring', formula: '=MAX(0,-net)', format: 'usd' },
+      ],
+    },
   ],
   typeMix: {
     flashcard: 7,

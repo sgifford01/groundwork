@@ -4,7 +4,7 @@
 |---|---|
 | Tier | MEDIUM: 40 questions, two difficulty levels (1 Foundations, 2 Applied), one mini-case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
-| Status now | `in-progress`: Chunk 1 (loan types 8, capital stack 7, SOFR, spreads and caps 6 more; 21 questions) built 2026-12-14. 23 of 40 |
+| Status now | `built`: Chunk 1 (21 questions) built 2026-12-14; Chunk 2 (sizing 8, recourse 4, refinance 4 more, mini-case 1; 17 questions) built 2026-12-14. 40 of 40 |
 | Build with | **Opus 5.5, medium effort** |
 | Legal verification | Not required. Rate levels and lending terms are illustrative (section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -303,6 +303,42 @@ A layer attaches where the layers above it end and detaches at its own share hig
 | Mezzanine detaches at | `mezz_detach` | `=(senior+mezz)/cost` | 70.0% |
 | Fall in value before the mezzanine loses | `first_loss` | `=1-mezz_detach` | 30.0% |
 | Fall in value that wipes it out | `wipeout` | `=1-mezz_attach` | 40.0% |
+
+#### Example 14: Debt yield on in-place NOI, not the pro forma (`cap-ex-in-place-noi`)
+
+A lender sizes on the income the building earns, not on the sponsor’s projection. The largest loan the debt yield test allows is in-place NOI divided by the minimum debt yield.
+
+| Given | Name | Value |
+|---|---|---:|
+| In-place NOI | `inplace` | $2,200,000 |
+| Pro forma uplift | `uplift` | 12% |
+| Minimum debt yield | `min_dy` | 9.0% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Loan on in-place NOI | `loan_inplace` | `=inplace/min_dy` | $24,444,444 |
+| Loan the pro forma would imply | `loan_proforma` | `=inplace*(1+uplift)/min_dy` | $27,377,778 |
+| Gap the sponsor must close another way | `gap` | `=loan_proforma-loan_inplace` | $2,933,333 |
+
+#### Example 15: Refinance with a prepayment penalty: cash out or cash in (`cap-ex-cash-in-refi`)
+
+The old loan, the prepayment penalty and the closing costs come off the new loan first. If they exceed it, equity must bring cash to the closing.
+
+| Given | Name | Value |
+|---|---|---:|
+| Stabilised value | `value` | $45,000,000 |
+| Maximum LTV | `max_ltv` | 60% |
+| Payoff of the existing loan | `payoff` | $28,000,000 |
+| Prepayment penalty (% of payoff) | `penalty_pct` | 2% |
+| Closing costs (% of new loan) | `cost_pct` | 1.00% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| New loan | `new_loan` | `=value*max_ltv` | $27,000,000 |
+| Prepayment penalty | `penalty` | `=payoff*penalty_pct` | $560,000 |
+| Closing costs | `costs` | `=new_loan*cost_pct` | $270,000 |
+| Net cash out (negative = cash in) | `net` | `=new_loan-payoff-penalty-costs` | ($1,830,000) |
+| Cash equity must bring | `cash_in` | `=MAX(0,-net)` | $1,830,000 |
 <!-- EXAMPLES:END -->
 
 ## 5. Common misconceptions
@@ -405,6 +441,8 @@ Label all of these illustrative; none is a quote of current market terms.
 - SOFR: the Federal Reserve Bank of New York's page https://www.newyorkfed.org/markets/reference-rates/sofr describes SOFR as a broad measure of the cost of borrowing cash overnight collateralised by Treasury securities, calculated from repo transactions and published each business day by the New York Fed. The ARRC page https://www.newyorkfed.org/arrc/sofr-transition says that in 2017 the ARRC chose SOFR as its preferred replacement for U.S. dollar LIBOR. `capital-markets-rates-flashcard-sofr` carries the first source; the LIBOR sentence appears only in the rates lesson, which lists both. Term SOFR was not checked and no question mentions it.
 - Agency lending: Freddie Mac's multifamily site https://mf.freddiemac.com/ says it provides financing for apartment properties and works with approved ("Optigo") lenders. `capital-markets-loan-types-flashcard-four-products` and the loan types lesson say only that and carry this source. **Not verified:** Fannie Mae (its multifamily site returned HTTP 403) and FHFA (its multifamily pages returned 404), so no question names Fannie Mae or states what a government-sponsored enterprise buys or guarantees, and no program feature is stated.
 - Other statements in the chunk (who lends, the loan types, floors, caps, mezzanine vs. preferred equity) are concept-level descriptions carrying `noLegalClaim`; every rate, spread, fee and leverage figure is an illustrative input.
+
+**Checked 2026-12-14 (Chunk 2):** none of the facts in the table above is stated in this chunk. Sizing, recourse and refinance questions use only illustrative inputs and hypothetical loan terms (every question carries `noLegalClaim`). Recourse is concept level: no procedure, state law or enforceability is stated. Yield maintenance and defeasance are named in words only, as mechanisms that leave the lender whole, with no cost formula. Nothing about Fannie Mae, FHFA or any agency program feature appears. No web look-ups were needed.
 
 No current rate level may be presented as fact. A question that needs "today's SOFR" gives an illustrative value and says so.
 
