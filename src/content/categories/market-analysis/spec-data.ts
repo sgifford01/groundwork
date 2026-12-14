@@ -368,6 +368,68 @@ export const SPEC: SpecData = {
         { name: 'months', label: 'Subject months to stabilise', formula: '=(units*stab-pre)/pace', format: 'num1' },
       ],
     },
+    {
+      id: 'mkt-ex-case-sheet',
+      title: 'Base, downside and upside on one switch',
+      concept:
+        'One switch (1 = base, 2 = downside, 3 = upside) picks each assumption with INDEX(row, switch) or CHOOSE, and every result reads only the selected values. Here the downside is selected. NOI in the year after the sale = year-1 NOI x (1 + growth)^hold; exit value = that NOI / exit cap.',
+      given: [
+        { name: 'chosen', label: 'Case selected (2 = downside)', value: 2, format: 'int' },
+        { name: 'rent_base', label: 'Base rent per unit per month', value: 2750, format: 'usd' },
+        { name: 'rent_down', label: 'Downside rent per unit per month', value: 2600, format: 'usd' },
+        { name: 'vac_base', label: 'Base vacancy and credit loss', value: 0.05, format: 'pct1' },
+        { name: 'vac_down', label: 'Downside vacancy and credit loss', value: 0.07, format: 'pct1' },
+        { name: 'growth_down', label: 'Downside NOI growth', value: 0.015, format: 'pct1' },
+        { name: 'cap_down', label: 'Downside exit cap', value: 0.06, format: 'pct2' },
+        { name: 'units', label: 'Units', value: 220, format: 'int' },
+        { name: 'opex', label: 'Operating expenses per unit per year', value: 9500, format: 'usd' },
+        { name: 'hold', label: 'Hold (years)', value: 5, format: 'int' },
+      ],
+      steps: [
+        { name: 'rent', label: 'Selected rent', formula: '=CHOOSE(chosen,rent_base,rent_down)', format: 'usd' },
+        { name: 'vacancy', label: 'Selected vacancy', formula: '=CHOOSE(chosen,vac_base,vac_down)', format: 'pct1' },
+        { name: 'noi', label: 'Year-1 NOI', formula: '=units*rent*12*(1-vacancy)-units*opex', format: 'usd' },
+        { name: 'exit_noi', label: 'NOI in the year after the sale', formula: '=noi*(1+growth_down)^hold', format: 'usd' },
+        { name: 'exit_value', label: 'Exit value', formula: '=exit_noi/cap_down', format: 'usd' },
+      ],
+    },
+    {
+      id: 'mkt-ex-exit-value',
+      title: 'Exit value with an exit cap spread',
+      concept:
+        'The buyer at the exit prices the NOI of the year after the sale, so year-1 NOI grows for the whole hold. The exit cap is commonly set above the going-in cap from the sale comps (the building is older and the future less certain); the spread is the analyst’s stated judgement.',
+      given: [
+        { name: 'noi', label: 'Year-1 NOI', value: 2200000, format: 'usd' },
+        { name: 'growth', label: 'NOI growth a year', value: 0.025, format: 'pct1' },
+        { name: 'hold', label: 'Hold (years)', value: 7, format: 'int' },
+        { name: 'going_in', label: 'Going-in cap from the sale comps', value: 0.05, format: 'pct2' },
+        { name: 'spread', label: 'Exit cap spread', value: 0.005, format: 'pct2' },
+      ],
+      steps: [
+        { name: 'exit_noi', label: 'NOI in the year after the sale', formula: '=noi*(1+growth)^hold', format: 'usd' },
+        { name: 'exit_cap', label: 'Exit cap', formula: '=going_in+spread', format: 'pct2' },
+        { name: 'exit_value', label: 'Exit value', formula: '=exit_noi/exit_cap', format: 'usd' },
+        { name: 'no_spread', label: 'TRAP: exit value at the going-in cap', formula: '=exit_noi/going_in', format: 'usd' },
+      ],
+    },
+    {
+      id: 'mkt-ex-downside-value',
+      title: 'How far value falls in a downside',
+      concept:
+        'A downside that cuts NOI and raises the cap rate lowers value by 1 - (1 - NOI cut) x base cap / downside cap. The two effects multiply; adding the percentages overstates the fall.',
+      given: [
+        { name: 'noi', label: 'Base NOI', value: 2500000, format: 'usd' },
+        { name: 'cap', label: 'Base cap rate', value: 0.05, format: 'pct2' },
+        { name: 'cut', label: 'Downside NOI cut', value: 0.12, format: 'pct' },
+        { name: 'bump', label: 'Downside cap rate increase', value: 0.005, format: 'pct2' },
+      ],
+      steps: [
+        { name: 'base_value', label: 'Base value', formula: '=noi/cap', format: 'usd' },
+        { name: 'down_value', label: 'Downside value', formula: '=noi*(1-cut)/(cap+bump)', format: 'usd' },
+        { name: 'fall', label: 'Fall in value', formula: '=1-down_value/base_value', format: 'pct1' },
+        { name: 'added', label: 'TRAP: the two percentages added', formula: '=cut+bump/cap', format: 'pct1' },
+      ],
+    },
   ],
   typeMix: {
     flashcard: 10,
