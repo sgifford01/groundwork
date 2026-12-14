@@ -4,7 +4,7 @@
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
-| Status now | `in-progress`: Chunk 1 (supply and demand, demand drivers, 18 questions), chunk 2 (data sources, rent comps, 19 questions) and chunk 3 (sale comps, absorption and pipeline, 19 questions) built 2026-12-14. 58 of 70 |
+| Status now | `built`: Chunk 1 (supply and demand, demand drivers, 18 questions), chunk 2 (data sources, rent comps, 19 questions), chunk 3 (sale comps, absorption and pipeline, 19 questions) and chunk 4 (research to assumptions, 11 questions, and the timed capstone `market-analysis-case-timed-kearny-mesa`) built 2026-12-14. 70 of 70 |
 | Build with | **Opus 5.5, high effort** |
 | Legal verification | Not required. Market data is never asserted as real (see section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -437,6 +437,68 @@ A comparable building’s pace is what it leased after opening: (occupied later 
 | Comp B pace per month | `pace_b` | `=(occ_b-pre_b)/months_b` | 15.0 |
 | Average pace | `pace` | `=(pace_a+pace_b)/2` | 15.8 |
 | Subject months to stabilise | `months` | `=(units*stab-pre)/pace` | 12.5 |
+
+#### Example 22: Base, downside and upside on one switch (`mkt-ex-case-sheet`)
+
+One switch (1 = base, 2 = downside, 3 = upside) picks each assumption with INDEX(row, switch) or CHOOSE, and every result reads only the selected values. Here the downside is selected. NOI in the year after the sale = year-1 NOI x (1 + growth)^hold; exit value = that NOI / exit cap.
+
+| Given | Name | Value |
+|---|---|---:|
+| Case selected (2 = downside) | `chosen` | 2 |
+| Base rent per unit per month | `rent_base` | $2,750 |
+| Downside rent per unit per month | `rent_down` | $2,600 |
+| Base vacancy and credit loss | `vac_base` | 5.0% |
+| Downside vacancy and credit loss | `vac_down` | 7.0% |
+| Downside NOI growth | `growth_down` | 1.5% |
+| Downside exit cap | `cap_down` | 6.00% |
+| Units | `units` | 220 |
+| Operating expenses per unit per year | `opex` | $9,500 |
+| Hold (years) | `hold` | 5 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Selected rent | `rent` | `=CHOOSE(chosen,rent_base,rent_down)` | $2,600 |
+| Selected vacancy | `vacancy` | `=CHOOSE(chosen,vac_base,vac_down)` | 7.0% |
+| Year-1 NOI | `noi` | `=units*rent*12*(1-vacancy)-units*opex` | $4,293,520 |
+| NOI in the year after the sale | `exit_noi` | `=noi*(1+growth_down)^hold` | $4,625,340 |
+| Exit value | `exit_value` | `=exit_noi/cap_down` | $77,089,007 |
+
+#### Example 23: Exit value with an exit cap spread (`mkt-ex-exit-value`)
+
+The buyer at the exit prices the NOI of the year after the sale, so year-1 NOI grows for the whole hold. The exit cap is commonly set above the going-in cap from the sale comps (the building is older and the future less certain); the spread is the analyst’s stated judgement.
+
+| Given | Name | Value |
+|---|---|---:|
+| Year-1 NOI | `noi` | $2,200,000 |
+| NOI growth a year | `growth` | 2.5% |
+| Hold (years) | `hold` | 7 |
+| Going-in cap from the sale comps | `going_in` | 5.00% |
+| Exit cap spread | `spread` | 0.50% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| NOI in the year after the sale | `exit_noi` | `=noi*(1+growth)^hold` | $2,615,109 |
+| Exit cap | `exit_cap` | `=going_in+spread` | 5.50% |
+| Exit value | `exit_value` | `=exit_noi/exit_cap` | $47,547,430 |
+| TRAP: exit value at the going-in cap | `no_spread` | `=exit_noi/going_in` | $52,302,173 |
+
+#### Example 24: How far value falls in a downside (`mkt-ex-downside-value`)
+
+A downside that cuts NOI and raises the cap rate lowers value by 1 - (1 - NOI cut) x base cap / downside cap. The two effects multiply; adding the percentages overstates the fall.
+
+| Given | Name | Value |
+|---|---|---:|
+| Base NOI | `noi` | $2,500,000 |
+| Base cap rate | `cap` | 5.00% |
+| Downside NOI cut | `cut` | 12% |
+| Downside cap rate increase | `bump` | 0.50% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Base value | `base_value` | `=noi/cap` | $50,000,000 |
+| Downside value | `down_value` | `=noi*(1-cut)/(cap+bump)` | $40,000,000 |
+| Fall in value | `fall` | `=1-down_value/base_value` | 20.0% |
+| TRAP: the two percentages added | `added` | `=cut+bump/cap` | 22.0% |
 <!-- EXAMPLES:END -->
 
 Also cover (add a worked example to `spec-data.ts` before building on each): paired-comp derivation of an adjustment value; rent per SF falling with unit size; office demand = new office jobs x SF per worker; weighted reconciliation of comps; a base/downside case sheet.
@@ -578,6 +640,8 @@ Market numbers are invented, so there is nothing to verify there. Statements abo
 
 - California State Board of Equalization, "Change in Ownership" FAQs (https://www.boe.ca.gov/proptaxes/faqs/changeinownership.htm): once a change in ownership is determined, Proposition 13 requires the assessor to reassess the property to its current fair market value as of the date ownership changed (only the transferred share is reassessed in a partial transfer). Used by `market-analysis-sale-comps-numeric-reassessed-cap`, which carries `verifiedAsOf: '2026-12-14'` and this URL, by the sale comps lesson (listed in its sources) and by worked example `mkt-ex-reassessed-cap`. The property tax RATE is not stated anywhere: every question uses an input labelled illustrative. The page does not cover supplemental assessments, so nothing says when the new tax starts.
 - **Not verified, so not stated:** no data provider's definition of pipeline stages, lease-up or concessions; the stages (under construction, approved, proposed) and their probabilities are presented as the analyst's own judgement. No real sale, building or project is named. Every price, NOI, unit count, pace, rent, concession and probability in chunk 3 is an illustrative input.
+
+**Chunk 4, 2026-12-14:** no new statement about a data source, law or standard-setter was needed, so nothing new was looked up. The assumptions questions and the capstone state rules of method only (compound growth, stabilised vacancy from stabilised comps, an exit cap spread, base / downside / upside cases), and present the exit cap spread, the long-run growth rate, the expense ratio and every probability as the analyst’s stated judgement. Every rent, vacancy, growth rate, cap rate, price, NOI, unit count and pace in chunk 4 is an illustrative input; no building or project is real.
 
 Phrase source descriptions conservatively ("typically", "check the documentation"). Do not state real San Diego statistics. If a question needs a "what does this source say" answer, show an illustrative extract and ask the student to interpret it.
 
