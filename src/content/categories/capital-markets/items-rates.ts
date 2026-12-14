@@ -232,7 +232,7 @@ export const ITEMS = categoryItems('capital-markets', [
     shock: { cell: 'B5', label: 'The cap strike is set two points higher', add: 0.02 },
     measure: 'pct',
     explanation:
-      'With the original strike, the borrower’s net rate is the strike plus the spread. Moving the strike two points up lifts it above SOFR for the year, so the cap pays nothing and the borrower pays the full SOFR plus spread. The net cost rises by the gap between SOFR and the old strike, a modest percentage of the whole cost: a looser cap protects less, though it costs less to buy.',
-    trap: 'The strike does not move the lender’s interest at all: the lender is still owed SOFR plus the spread. Only the cap payment shrinks, and it cannot shrink below zero, so the rise stops at the gap between SOFR and the old strike.',
+      'With the original strike, the borrower’s net rate is the strike plus the spread. Moving the strike two points up means the cap pays less, by up to two points of interest, so the borrower keeps more of the rise in SOFR. The net cost rises, by a modest percentage of the whole cost: a looser cap protects less, though it costs less to buy.',
+    trap: 'The strike does not move the lender’s interest at all: the lender is still owed SOFR plus the spread. Only the cap payment shrinks, by up to two points, and it cannot shrink below zero, so the rise is at most two points of interest.',
   },
 ]);

@@ -87,7 +87,7 @@ const CONSTRUCTION = {
         B17: target('=B16*B7*B8/12', 'usd'),
         A18: label('Reserve as a share of the loan'),
         B18: target('=B17/B13', 'pct1'),
-        A20: note('A quick estimate: average balance x rate x months. A full model draws month by month. The reserve is part of project cost in practice; it is shown on its own here.'),
+        A20: note('A quick estimate: average balance x rate x months ÷ 12. A full model draws month by month. The reserve is part of project cost in practice; it is shown on its own here.'),
       },
       { A: 330, B: 130 },
     ),

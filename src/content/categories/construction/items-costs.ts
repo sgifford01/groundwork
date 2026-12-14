@@ -69,7 +69,7 @@ export const ITEMS = categoryItems('construction', [
     answer:
       'The buckets are land, hard costs and soft costs. Hard costs are the physical construction and everything in the construction contract: the work itself, the contractor’s general conditions (its site staff and running costs) and its fee. Soft costs are everything else needed to deliver the building: the architect’s and engineers’ fees, permits and impact fees, legal, insurance, the construction loan interest and fees, and the developer fee.',
     explanation:
-      'The test is simple: if the contractor bills it under the construction contract it is hard, and if somebody else bills it it is soft. Getting this right matters because contingency usually applies to hard costs only, and because soft costs are quoted as a percentage of hard costs.',
+      'The test is simple: if the contractor bills it under the construction contract it is hard, and if somebody else bills it it is soft. Getting this right matters because a hard-cost contingency applies to hard costs (many budgets also carry a smaller soft-cost contingency), and because soft costs are quoted as a percentage of hard costs.',
   },
   {
     id: 'construction-costs-flashcard-estimate-stages',
@@ -82,7 +82,7 @@ export const ITEMS = categoryItems('construction', [
     tags: ['estimate stages', 'contingency', 'escalation', 'design development'],
     estMinutes: 0.5,
     answer:
-      'Concept (a few sketches and a program), schematic design, design development, then construction documents (the drawings the contractor builds from). Each stage replaces guesses with drawn and priced items, so the estimate narrows and the contingency a developer carries falls: a large allowance early, a small one by construction documents. Escalation is a separate allowance for prices rising between the date of the estimate and the date the work is bought and built.',
+      'Concept (a few sketches and a programme), schematic design, design development, then construction documents (the drawings the contractor builds from). Each stage replaces guesses with drawn and priced items, so the estimate narrows and the contingency a developer carries falls: a large allowance early, a small one by construction documents. Escalation is a separate allowance for prices rising between the date of the estimate and the date the work is bought and built.',
     explanation:
       'Contingency is not profit: it covers what the drawings do not yet show. As the drawings firm up, part of it turns into real line items, so a falling percentage does not mean the budget is shrinking. Escalation covers time, contingency covers the unknown, and the two should never be netted off against each other.',
   },
@@ -163,7 +163,7 @@ export const ITEMS = categoryItems('construction', [
     topic: TOPIC,
     title: 'Build a development budget summary',
     prompt:
-      'Summarise the development budget for a mid-rise apartment project in North Park (illustrative figures). Add up the hard and soft cost lines, apply the contingency to hard costs only, and show every line per gross SF and per unit. Finish with soft costs as a percentage of hard costs.',
+      'Summarise the development budget for a mid-rise apartment project in North Park (illustrative figures). Add up the hard and soft cost lines, apply the contingency to hard costs only, and show every line per gross square foot (GSF) and per unit. Finish with soft costs as a percentage of hard costs.',
     tags: ['development budget', 'contingency', 'cost per SF', 'cost per unit', 'hard costs', 'soft costs'],
     estMinutes: 7,
     hints: [
@@ -191,7 +191,7 @@ export const ITEMS = categoryItems('construction', [
     topic: TOPIC,
     title: 'Fix the budget summary',
     prompt:
-      'A colleague built the budget summary for a project in Kearny Mesa (illustrative figures). The cost per GSF looks high and the hard cost line is larger than the contractor’s bid. Three cells are wrong. Find them and fix them.',
+      'A colleague built the budget summary for a project in Kearny Mesa (illustrative figures). The hard cost line is larger than the contractor’s bid, the contingency looks heavy and the total cost per unit is far too low, a figure closer to a cost per gross square foot (GSF). Three cells are wrong. Find them and fix them.',
     tags: ['development budget', 'contingency', 'hard costs', 'soft costs', 'error hunt'],
     estMinutes: 5,
     hints: [
@@ -206,6 +206,6 @@ export const ITEMS = categoryItems('construction', [
       { label: 'The total cost per unit divides by the gross area. Divide by the number of units.', category: 'units', cells: { D19: '=B19/$B$3' } },
     ],
     explanation:
-      'The first bug moves a soft cost into the hard bucket, which inflates the hard subtotal, the contingency and the soft-to-hard ratio all at once. The second makes the contingency larger by a slice of the land price. The third is a divisor slip that leaves the per-unit column looking plausible. All three come from the same habit: not asking, for each cell, what it is a percentage of or a division by.',
+      'The first bug moves a soft cost into the hard bucket, which inflates the hard subtotal, the contingency and the soft-to-hard ratio all at once. The second makes the contingency larger by a slice of the land price. The third is a divisor slip: dividing by the gross area gives a per-square-foot figure in the per-unit column, far too low for a cost per unit. All three come from the same habit: not asking, for each cell, what it is a percentage of or a division by.',
   },
 ]);
