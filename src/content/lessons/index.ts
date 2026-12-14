@@ -10,10 +10,13 @@ import { ARGUS_LESSONS } from './argus';
 import { L0_LESSONS } from './core-l0';
 import { ENTITLEMENTS_LESSONS } from './entitlements';
 import { L1_L2_LESSONS } from './core-l1-l2';
+import { ASSET_MANAGEMENT_LESSONS } from './asset-management';
+import { CAPITAL_MARKETS_LESSONS } from './capital-markets';
+import { CONSTRUCTION_LESSONS } from './construction';
 import { L3_L5_LESSONS } from './core-l3-l5';
+import { MARKET_ANALYSIS_LESSONS } from './market-analysis';
 import { PLAN_READING_LESSONS } from './plan-reading';
 import { SHORTCUT_LESSONS } from './shortcuts';
-import { STARTED_CATEGORY_LESSONS } from './started-categories';
 import type { Lesson } from './types';
 
 export type { Lesson, LessonExample, LessonShortcut, LessonSource, Practice, PracticeCheck, PracticeTask } from './types';
@@ -25,8 +28,11 @@ export const CATEGORY_LESSONS: Lesson[] = [
   ...ARGUS_LESSONS,
   ...PLAN_READING_LESSONS,
   ...ENTITLEMENTS_LESSONS,
+  ...MARKET_ANALYSIS_LESSONS,
   ...ACQUISITIONS_LESSONS,
-  ...STARTED_CATEGORY_LESSONS,
+  ...CAPITAL_MARKETS_LESSONS,
+  ...ASSET_MANAGEMENT_LESSONS,
+  ...CONSTRUCTION_LESSONS,
 ];
 export const LESSONS: Lesson[] = [...CORE_LESSONS, ...SHORTCUT_LESSONS, ...CATEGORY_LESSONS];
 
