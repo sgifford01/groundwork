@@ -230,7 +230,7 @@ export const CATEGORIES: Category[] = [
     slug: 'market-analysis',
     title: 'Market Analysis',
     tier: 'BIG',
-    status: 'planned',
+    status: 'in-progress',
     summary:
       'Where pro forma assumptions come from: supply, demand, comps and absorption, using San Diego submarkets as illustrative running examples.',
     bullets: [

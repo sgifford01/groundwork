@@ -202,6 +202,57 @@ export const SPEC: SpecData = {
         { name: 'years_of_supply', label: 'Years of supply', formula: '=pipeline/annual_absorption', format: 'num2' },
       ],
     },
+    {
+      id: 'mkt-ex-hold-vacancy',
+      title: 'Net absorption needed to hold vacancy flat',
+      concept:
+        'New units add to inventory, units removed (demolished or converted, empty when removed) take away from it. To keep the vacancy rate unchanged, occupied stock must grow by the net new supply x (1 - vacancy). Anything less and vacancy rises, even with positive absorption.',
+      given: [
+        { name: 'deliveries', label: 'Units delivered in the year', value: 500, format: 'int' },
+        { name: 'removed', label: 'Units removed (empty when removed)', value: 100, format: 'int' },
+        { name: 'vacancy', label: 'Vacancy rate to hold', value: 0.06, format: 'pct1' },
+      ],
+      steps: [
+        { name: 'net_supply', label: 'Net new supply', formula: '=deliveries-removed', format: 'int' },
+        { name: 'needed', label: 'Net absorption needed', formula: '=net_supply*(1-vacancy)', format: 'int' },
+      ],
+    },
+    {
+      id: 'mkt-ex-population-households',
+      title: 'From population growth to qualified renter households',
+      concept:
+        'Housing is occupied by households, not people: new households = population growth / average household size. Then keep the share that rents and the share whose income qualifies for the rent (income required = rent x 12 / the rent-to-income limit).',
+      given: [
+        { name: 'pop_growth', label: 'Population growth over five years', value: 15000, format: 'int' },
+        { name: 'hh_size', label: 'Average household size (persons)', value: 3, format: 'num1' },
+        { name: 'renter_share', label: 'Share of new households that rent', value: 0.45, format: 'pct' },
+        { name: 'rent', label: 'Target rent per month', value: 2600, format: 'usd' },
+        { name: 'limit', label: 'Rent-to-income limit', value: 0.3, format: 'pct' },
+        { name: 'qualify', label: 'Share of renters earning at least the income required', value: 0.5, format: 'pct' },
+      ],
+      steps: [
+        { name: 'income_required', label: 'Annual income required', formula: '=rent*12/limit', format: 'usd' },
+        { name: 'households', label: 'New households', formula: '=pop_growth/hh_size', format: 'int' },
+        { name: 'renters', label: 'New renter households', formula: '=households*renter_share', format: 'int' },
+        { name: 'qualified', label: 'Renter households that qualify', formula: '=renters*qualify', format: 'int' },
+        { name: 'per_year', label: 'Qualified renter households per year', formula: '=qualified/5', format: 'int' },
+      ],
+    },
+    {
+      id: 'mkt-ex-office-demand',
+      title: 'Office demand from job growth',
+      concept:
+        'Office demand = new jobs x the share of them in office-using work x space per office worker. Space per worker is an assumption that has to be sourced, and it changes with hybrid work.',
+      given: [
+        { name: 'new_jobs', label: 'New jobs in the market area', value: 6000, format: 'int' },
+        { name: 'office_share', label: 'Share of new jobs that use office space', value: 0.32, format: 'pct' },
+        { name: 'sf_per_worker', label: 'Office space per worker (SF)', value: 180, format: 'int' },
+      ],
+      steps: [
+        { name: 'office_jobs', label: 'New office workers', formula: '=new_jobs*office_share', format: 'int' },
+        { name: 'demand_sf', label: 'Office demand (SF)', formula: '=office_jobs*sf_per_worker', format: 'int' },
+      ],
+    },
   ],
   typeMix: {
     flashcard: 10,

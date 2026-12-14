@@ -4,6 +4,7 @@
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
+| Status now | `in-progress`: Chunk 1 (supply and demand, demand drivers, 18 questions) built 2026-12-14. 20 of 70 |
 | Build with | **Opus 5.5, high effort** |
 | Legal verification | Not required. Market data is never asserted as real (see section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -270,6 +271,57 @@ Two quick gauges of supply risk: pipeline as a share of inventory, and years of 
 |---|---|---|---:|
 | Pipeline as % of inventory | `pipeline_share` | `=pipeline/inventory` | 7.5% |
 | Years of supply | `years_of_supply` | `=pipeline/annual_absorption` | 1.25 |
+
+#### Example 13: Net absorption needed to hold vacancy flat (`mkt-ex-hold-vacancy`)
+
+New units add to inventory, units removed (demolished or converted, empty when removed) take away from it. To keep the vacancy rate unchanged, occupied stock must grow by the net new supply x (1 - vacancy). Anything less and vacancy rises, even with positive absorption.
+
+| Given | Name | Value |
+|---|---|---:|
+| Units delivered in the year | `deliveries` | 500 |
+| Units removed (empty when removed) | `removed` | 100 |
+| Vacancy rate to hold | `vacancy` | 6.0% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Net new supply | `net_supply` | `=deliveries-removed` | 400 |
+| Net absorption needed | `needed` | `=net_supply*(1-vacancy)` | 376 |
+
+#### Example 14: From population growth to qualified renter households (`mkt-ex-population-households`)
+
+Housing is occupied by households, not people: new households = population growth / average household size. Then keep the share that rents and the share whose income qualifies for the rent (income required = rent x 12 / the rent-to-income limit).
+
+| Given | Name | Value |
+|---|---|---:|
+| Population growth over five years | `pop_growth` | 15,000 |
+| Average household size (persons) | `hh_size` | 3.0 |
+| Share of new households that rent | `renter_share` | 45% |
+| Target rent per month | `rent` | $2,600 |
+| Rent-to-income limit | `limit` | 30% |
+| Share of renters earning at least the income required | `qualify` | 50% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Annual income required | `income_required` | `=rent*12/limit` | $104,000 |
+| New households | `households` | `=pop_growth/hh_size` | 5,000 |
+| New renter households | `renters` | `=households*renter_share` | 2,250 |
+| Renter households that qualify | `qualified` | `=renters*qualify` | 1,125 |
+| Qualified renter households per year | `per_year` | `=qualified/5` | 225 |
+
+#### Example 15: Office demand from job growth (`mkt-ex-office-demand`)
+
+Office demand = new jobs x the share of them in office-using work x space per office worker. Space per worker is an assumption that has to be sourced, and it changes with hybrid work.
+
+| Given | Name | Value |
+|---|---|---:|
+| New jobs in the market area | `new_jobs` | 6,000 |
+| Share of new jobs that use office space | `office_share` | 32% |
+| Office space per worker (SF) | `sf_per_worker` | 180 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| New office workers | `office_jobs` | `=new_jobs*office_share` | 1,920 |
+| Office demand (SF) | `demand_sf` | `=office_jobs*sf_per_worker` | 345,600 |
 <!-- EXAMPLES:END -->
 
 Also cover (add a worked example to `spec-data.ts` before building on each): paired-comp derivation of an adjustment value; rent per SF falling with unit size; office demand = new office jobs x SF per worker; weighted reconciliation of comps; a base/downside case sheet.
@@ -388,6 +440,13 @@ Market numbers are invented, so there is nothing to verify there. Statements abo
 | Which BLS programs give employment by metro area and industry, and their release frequency | bls.gov (CES, QCEW, LAUS program pages) |
 | What CoStar is (describe generically as a subscription commercial real estate database; do not describe proprietary methodology or quote its data) | costar.com public pages only |
 | Any definition attributed to a standard-setter (e.g. how an organisation defines vacancy or availability) | that organisation's glossary |
+
+**Chunk 1, checked 2026-12-14:**
+
+- U.S. Census Bureau, Current Population Survey "Subject Definitions" (https://www.census.gov/programs-surveys/cps/technical-documentation/subject-definitions.html): "A household consists of all the people who occupy a housing unit." Used by `market-analysis-drivers-flashcard-households` and the drivers lesson, which carry `verifiedAsOf: '2026-12-14'` and this URL.
+- U.S. Census Bureau story "Renters More Likely Than Homeowners to Spend More Than 30% of Income on Housing in Almost All Counties" (https://www.census.gov/library/stories/2022/12/housing-costs-burden.html, published 2022-12-08): households are considered cost burdened when they spend more than 30% of their income on rent, mortgage and other housing needs (the page links the definition to a HUD glossary). Used by `market-analysis-drivers-estimate-required-income`, `-errorhunt-population-chain` and the drivers lesson, with `verifiedAsOf: '2026-12-14'` and this URL. HUD's own pages (huduser.gov) did not return content to an automated fetch, so the Census page is the cited source.
+- **Not verified, so not attributed:** CoStar's glossary pages (costar.com) refuse automated fetches (HTTP 403), so no question attributes a definition of vacancy, availability or absorption to CoStar or any other provider. The chunk 1 flashcards describe them in general terms and tell the student to read each report's glossary. The four-phase cycle (recovery, expansion, hypersupply, recession) is introduced as "one common way to describe" the cycle, not as a standard.
+- Every market figure in chunk 1 (inventory, vacancy, deliveries, jobs, household size, renter share, income shares, capture rates, space per worker) is an illustrative input. The 30% rent-to-income limit is the one real threshold, and it is cited.
 
 Phrase source descriptions conservatively ("typically", "check the documentation"). Do not state real San Diego statistics. If a question needs a "what does this source say" answer, show an illustrative extract and ask the student to interpret it.
 
