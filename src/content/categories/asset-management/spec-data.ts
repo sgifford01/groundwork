@@ -248,6 +248,68 @@ export const SPEC: SpecData = {
       ],
     },
     {
+      id: 'am-ex-reinvest',
+      title: 'Hold, or sell and reinvest: compare the money at the end',
+      concept:
+        'Selling today and reinvesting the net proceeds at the return available elsewhere is the real alternative to holding. Compare the wealth each choice leaves at the end of the hold, with the cash flows from holding also reinvested at that rate. A positive difference means the hold earns more than the reinvestment rate.',
+      given: [
+        { name: 'net_today', label: 'Net sale proceeds to equity today', value: 15500000, format: 'usd' },
+        { name: 'cf_a', label: 'Cash flow from holding, year 1', value: 853000, format: 'usd' },
+        { name: 'cf_b', label: 'Cash flow, year 2', value: 879000, format: 'usd' },
+        { name: 'cf_c', label: 'Cash flow, year 3', value: 904000, format: 'usd' },
+        { name: 'net_later', label: 'Net sale proceeds at the end of year 3', value: 17050000, format: 'usd' },
+        { name: 'rate', label: 'Return available on reinvested money', value: 0.09, format: 'pct' },
+      ],
+      steps: [
+        { name: 'hold_end', label: 'Hold: cash flows reinvested to year 3, plus the later sale', formula: '=cf_a*(1+rate)^2+cf_b*(1+rate)+cf_c+net_later', format: 'usd' },
+        { name: 'sell_end', label: 'Sell today and reinvest for three years', formula: '=net_today*(1+rate)^3', format: 'usd' },
+        { name: 'advantage', label: 'Advantage of holding (+ = hold)', formula: '=hold_end-sell_end', format: 'usd' },
+        { name: 'hold_irr', label: 'Check: IRR of holding', formula: '=IRR({-net_today,cf_a,cf_b,cf_c+net_later})', format: 'pct1' },
+      ],
+      note: 'The advantage of holding and the IRR spread over the reinvestment rate always agree in sign: both ask whether staying in beats what today’s cash could earn elsewhere.',
+    },
+    {
+      id: 'am-ex-break-even-price',
+      title: 'The price needed to get the original equity back',
+      concept:
+        'Net sale proceeds = price - selling costs - loan payoff - prepayment cost. Working backwards, the price that returns the original equity = (equity + loan x (1 + prepayment %)) / (1 - selling costs %). It is a useful number for the owners, but not a reason to hold: the decision rests on today’s value, not on what was paid.',
+      given: [
+        { name: 'noi', label: 'Forward NOI', value: 2350000, format: 'usd' },
+        { name: 'cap', label: 'Cap rate a buyer would pay (illustrative)', value: 0.05, format: 'pct2' },
+        { name: 'sell_pct', label: 'Selling costs (% of price)', value: 0.015, format: 'pct1' },
+        { name: 'loan', label: 'Loan balance', value: 27500000, format: 'usd' },
+        { name: 'prepay', label: 'Prepayment cost (% of balance, from the loan documents)', value: 0.02, format: 'pct1' },
+        { name: 'equity', label: 'Equity originally invested', value: 18000000, format: 'usd' },
+      ],
+      steps: [
+        { name: 'price', label: 'Sale price', formula: '=noi/cap', format: 'usd' },
+        { name: 'net', label: 'Net sale proceeds to equity', formula: '=price*(1-sell_pct)-loan*(1+prepay)', format: 'usd' },
+        { name: 'gain', label: 'Gain or loss on the original equity', formula: '=net-equity', format: 'usd' },
+        { name: 'break_even', label: 'Price needed to return the original equity', formula: '=(equity+loan*(1+prepay))/(1-sell_pct)', format: 'usd' },
+      ],
+    },
+    {
+      id: 'am-ex-noi-to-distributions',
+      title: 'From NOI to distributions',
+      concept:
+        'NOI is not the cash investors receive. Capital spending, debt service (interest and principal) and deposits to reserves come off first; what is left is distributable cash. Distribution yield = distributable cash a year / equity invested.',
+      given: [
+        { name: 'noi', label: 'NOI, quarter', value: 1205000, format: 'usd' },
+        { name: 'capex', label: 'Capital spending, quarter', value: 210000, format: 'usd' },
+        { name: 'debt_service', label: 'Debt service (interest and principal), quarter', value: 610000, format: 'usd' },
+        { name: 'reserve', label: 'Deposit to reserves, quarter', value: 60000, format: 'usd' },
+        { name: 'equity', label: 'Equity invested', value: 38000000, format: 'usd' },
+      ],
+      steps: [
+        { name: 'before_debt', label: 'Cash flow before debt service', formula: '=noi-capex', format: 'usd' },
+        { name: 'after_debt', label: 'Cash flow after debt service', formula: '=before_debt-debt_service', format: 'usd' },
+        { name: 'distributable', label: 'Distributable cash', formula: '=after_debt-reserve', format: 'usd' },
+        { name: 'yield', label: 'Distribution yield, annualised', formula: '=distributable*4/equity', format: 'pct1' },
+        { name: 'payout', label: 'Distributable cash as a share of NOI', formula: '=distributable/noi', format: 'pct1' },
+      ],
+      note: 'Capex sits below NOI, but it still uses cash, which is why distributions can fall in a quarter when NOI rises.',
+    },
+    {
       id: 'am-ex-same-store',
       title: 'Same-store NOI growth',
       concept: 'To judge operations, compare only properties owned in both periods ("same store"). Acquisitions and sales distort a total.',
