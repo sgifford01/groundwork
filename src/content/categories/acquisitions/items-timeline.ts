@@ -140,7 +140,7 @@ export const ITEMS = categoryItems('acquisitions', [
       'A fictional purchase agreement for a Mission Valley apartment building: diligence ends {dd} days after signing and closing is {close_after} days after that. Your lender (illustrative) needs the appraisal in hand {lender_days} days before closing to approve the loan, and the appraiser needs {appraisal_days} days from the order to deliver. By how many days after signing must you order the appraisal at the latest?',
     tags: ['deal calendar', 'appraisal', 'lender', 'working backwards'],
     estMinutes: 2,
-    hints: ['Find the closing day counted from signing, then step back through each task.', 'Latest order day = closing day − lender’s review − appraiser’s time.'],
+    hints: ['Find the closing day counted from signing, then step back through each task.', 'Subtract both waiting periods from the closing day.', 'Latest order day = closing day − lender’s review − appraiser’s time.'],
     vars: [
       { name: 'dd', min: 30, max: 45, step: 1 },
       { name: 'close_after', min: 21, max: 45, step: 1 },
@@ -155,6 +155,6 @@ export const ITEMS = categoryItems('acquisitions', [
       { formula: '=close_after-lender_days-appraisal_days', label: 'That counts from the end of diligence. Closing is diligence days plus closing days after signing.', category: 'timing' },
     ],
     explanation:
-      'Closing falls on day {dd} + {close_after} = {=dd+close_after|int} after signing. The lender needs the appraisal by day {=dd+close_after-lender_days|int}, so it must be ordered by day {=dd+close_after-lender_days-appraisal_days|int}. In practice buyers order it earlier, so a low appraisal is known before the deposit goes hard on day {dd}.',
+      'Closing falls on day {dd} + {close_after} = {=dd+close_after|int} after signing. The lender needs the appraisal by day {=dd+close_after-lender_days|int}, so it must be ordered by day {=dd+close_after-lender_days-appraisal_days|int}. Ordering on that latest day means the appraisal arrives on day {=dd+close_after-lender_days|int}, after the deposit goes hard on day {dd}. In practice buyers order it earlier, so a low appraisal is known before the deposit goes hard.',
   },
 ]);

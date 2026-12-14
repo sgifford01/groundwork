@@ -190,10 +190,10 @@ export const ITEMS = categoryItems('market-analysis', [
     ],
     vars: [
       { name: 'pa', min: 10, max: 30, step: 5, format: 'int' },
-      { name: 'sa', min: 200, max: 240, step: 10, format: 'int' },
-      { name: 'ma', min: 10, max: 14, step: 1 },
-      { name: 'pb', min: 20, max: 50, step: 5, format: 'int' },
-      { name: 'sb', min: 150, max: 190, step: 10, format: 'int' },
+      { name: 'sa', min: 280, max: 320, step: 10, format: 'int' },
+      { name: 'ma', min: 10, max: 12, step: 1 },
+      { name: 'pb', min: 30, max: 50, step: 5, format: 'int' },
+      { name: 'sb', min: 120, max: 150, step: 10, format: 'int' },
       { name: 'mb', min: 7, max: 11, step: 1 },
       { name: 'units', choices: [220, 240, 260], format: 'int' },
       { name: 'pre', min: 20, max: 40, step: 5, format: 'int' },
@@ -253,13 +253,13 @@ export const ITEMS = categoryItems('market-analysis', [
     hints: ['Scroll to the later months: does occupancy ever stop rising?', 'Check what each calculation divides by, and whether the pre-leased units are counted.'],
     workbook: LEASE_UP,
     bugs: [
-      { label: 'From month 12 the cap is missing, so occupied units keep rising past 100% of the building. Use =MIN($B$4+A21*$B$5,$B$3*$B$6), filled down.', category: 'concept', cells: fill('B21', 13, '=$B$4+A21*$B$5', 'down') },
+      { label: 'From month 12 the cap is missing, so occupied units keep rising past the stabilised level, and eventually past 100% of the building. Use =MIN($B$4+A21*$B$5,$B$3*$B$6), filled down.', category: 'concept', cells: fill('B21', 13, '=$B$4+A21*$B$5', 'down') },
       { label: 'Occupancy divides by the stabilised level instead of all units, so it shows 100% at stabilisation. Use =B9/$B$3, filled down.', category: 'wrong-base', cells: fill('C9', 25, '=B9/($B$3*$B$6)', 'down') },
       { label: 'The exact months ignore the pre-leased units, which are occupied from opening. Use =(B3*B6-B4)/B5.', category: 'omitted', cells: { B35: '=B3*B6/B5' } },
     ],
     edgeCases: [{ B5: 30 }],
     explanation:
-      'All three errors flatter or confuse the lease-up: an uncapped schedule shows the building more than full, occupancy over the stabilised level reads 100% while the building still has its vacancy allowance empty, and ignoring pre-leasing makes the lease-up look longer than it is. A quick check: occupancy should end exactly at the stabilised rate.',
+      'All three errors flatter or confuse the lease-up: an uncapped schedule shows the building more than full, dividing occupancy by the stabilised level makes it show 100% when the building is only at its stabilised occupancy, and ignoring pre-leasing makes the lease-up look longer than it is. A quick check: occupancy should end exactly at the stabilised rate.',
   },
   {
     id: 'market-analysis-absorption-predict-slower-pace',

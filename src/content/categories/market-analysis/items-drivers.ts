@@ -139,7 +139,7 @@ export const ITEMS = categoryItems('market-analysis', [
     topic: 'market-analysis-drivers',
     title: 'Flat population, smaller households',
     prompt:
-      'In a North Park market area (illustrative), population was flat at about {pop|int} over five years, but average household size fell from {hh_then|num2} to {hh_now|num2} persons. What happened to the number of households, and what does it mean for apartment demand?',
+      'In a North Park market area (illustrative), population was flat at about {pop|int} over five years, but average household size fell from {hh_then|num2} to {hh_now|num2} persons. Assume everyone lives in households (ignore group quarters such as dorms and barracks). What happened to the number of households, and what does it mean for apartment demand?',
     tags: ['households', 'household size', 'population'],
     estMinutes: 1.5,
     hints: ['Households = population / average household size. What happens to the result when the divisor falls?'],
@@ -245,7 +245,7 @@ export const ITEMS = categoryItems('market-analysis', [
     verifiedAsOf: CHECKED,
     sourceUrl: CENSUS_BURDEN,
     title: 'Fix the population demand sheet',
-    prompt: `A colleague turned Chula Vista population growth into qualified renter demand (illustrative figures). The rules: households = population growth / average household size; renters = households x renter share; qualified = renters x the share earning at least the required income; the required income is the annual rent / the rent-to-income limit (${BURDEN}). Three cells are wrong. Find them and fix them.`,
+    prompt: `A colleague turned Chula Vista population growth into qualified renter demand (illustrative figures). The rules: households = population growth / average household size; renters = households x renter share; qualified = renters x the share earning at least the required income; the required income is the annual rent / the rent-to-income limit. ${BURDEN}. Three cells are wrong. Find them and fix them.`,
     tags: ['households', 'affordability', 'renter share', 'error hunt'],
     estMinutes: 5,
     hints: ['Check the units of the income line: is it a year or a month?', 'Follow the chain down one line at a time: does each line start from the line above it?'],
