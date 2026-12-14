@@ -63,7 +63,7 @@ export const ITEMS = categoryItems('market-analysis', [
       { name: 'est', min: 1400, max: 2400, step: 50, format: 'int' },
       { name: 'moe', min: 250, max: 450, step: 10, format: 'int' },
     ],
-    correct: { text: 'As a range of roughly {=est-moe|int} to {=est+moe|int}: run the demand and capture rates at the low end too, and state the margin beside the estimate.' },
+    correct: { text: 'As a range of roughly {=est-moe|int} to {=est+moe|int}: run the demand and capture rates at the low end too, and state the margin beside the estimate. The ACS margin is at 90% confidence, so the true figure can still fall outside the range.' },
     distractors: [
       { text: 'As exactly {est|int} households: the margin of error only matters for national figures.', why: 'The ACS is a sample. Margins are widest for small areas like a few tracts, which is exactly where a project study works.', category: 'concept' },
       { text: 'Switch to the 1-year estimate for the same tracts: it is more current, so it is more precise.', why: 'The 1-year estimates are published only for areas of 65,000 people or more, and they are the least reliable. For a few tracts the 5-year estimate is the right one.', category: 'concept' },

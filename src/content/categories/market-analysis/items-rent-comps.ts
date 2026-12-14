@@ -218,7 +218,7 @@ export const ITEMS = categoryItems('market-analysis', [
       { text: 'The asking rent of a one-bedroom in a new UTC mid-rise, from a listing saved over a year ago.', why: 'Stale and an asking rent. Rents and concessions move; use recent leases converted to effective rent.', category: 'timing' },
     ],
     explanation:
-      'Select comps by location, building class and age, unit type and date, in that spirit: every difference is an adjustment you have to price and defend. A comp that needs small adjustments beats a comp that is cheap to find.',
+      'Select comps by location, building class and age, unit type and date. Every difference between a comp and the subject is an adjustment you have to price and defend. A comp that needs small adjustments beats a comp that is cheap to find.',
   },
   {
     id: 'market-analysis-rent-comps-mcq-rent-per-sf-curve',
@@ -239,7 +239,7 @@ export const ITEMS = categoryItems('market-analysis', [
       { name: 'two_sf', min: 1000, max: 1100, step: 10, format: 'int' },
     ],
     correct: {
-      text: 'Rent per SF falls as units get larger: the one-bedroom gets {=one_rent/one_sf|usd2} per SF against the studio’s {=studio_rent/studio_sf|usd2}, so the studio rate ({=studio_rent/studio_sf*two_sf|usd} for the two-bedroom) overstates the rent.',
+      text: 'Rent per SF usually falls as units get larger: the one-bedroom gets {=one_rent/one_sf|usd2} per SF against the studio’s {=studio_rent/studio_sf|usd2}, so the studio rate ({=studio_rent/studio_sf*two_sf|usd} for the two-bedroom) overstates the rent.',
     },
     distractors: [
       { text: 'Nothing: rent per SF is the same for every unit size in a building, so any unit’s rate will do.', why: 'The two units here already disagree. Kitchens and bathrooms cost the same whatever the size, so each extra square foot adds less rent than the average.', category: 'concept' },

@@ -158,7 +158,7 @@ export const ITEMS = categoryItems('market-analysis', [
       text: 'On trailing NOI, X sold at a {=trail_x/price_x|pct2} cap rate, below Y’s {=trail_y/price_y|pct2}: on the same basis X was priced HIGHER per dollar of income.',
     },
     distractors: [
-      { text: 'The analyst is right: {=fwd_x/price_x|pct2} is above {=trail_y/price_y|pct2}, so X was bought more cheaply.', why: 'That compares a forward cap rate with a trailing one. Pro forma NOI is higher than trailing NOI, so a cap rate on it always looks higher.', category: 'timing' },
+      { text: 'The analyst is right: {=fwd_x/price_x|pct2} is above {=trail_y/price_y|pct2}, so X was bought more cheaply.', why: 'That compares a forward cap rate with a trailing one. A cap rate on pro forma NOI usually looks higher, because pro forma NOI is normally above trailing NOI.', category: 'timing' },
       { text: 'The two sales cannot be compared at all, so drop X from the comp set.', why: 'X’s trailing NOI is known, so it can be restated on the same basis as Y. Dropping a good comp throws away evidence.', category: 'concept' },
       { text: 'Restate Y on a forward basis by growing its NOI at the same rate as X’s pro forma.', why: 'X’s pro forma is one buyer’s plan for X. Y’s future NOI depends on Y; the trailing NOI is the basis both sales share as fact.', category: 'concept' },
     ],
@@ -218,7 +218,7 @@ export const ITEMS = categoryItems('market-analysis', [
     ballpark: 0.1,
     mistakes: [
       { formula: '=noi*cap', label: 'Value = NOI / cap rate. Multiplying gives a figure smaller than one year’s income.', category: 'concept' },
-      { formula: '=noi/(cap*100)', label: 'Divide by the cap rate as a decimal ({=cap|pct1} is {cap}), not as a whole number.', category: 'units' },
+      { formula: '=noi/(cap*100)', label: 'Divide by the cap rate as a decimal ({=cap|pct1} is {cap}), not the whole number {=cap*100|num1}.', category: 'units' },
     ],
     shortcut: 'Dividing by a cap rate is multiplying by its inverse: 5% is x 20, 4.5% about x 22, 5.5% about x 18, 6% about x 17. So $2 million of NOI at 5% is about $40 million.',
     explanation:

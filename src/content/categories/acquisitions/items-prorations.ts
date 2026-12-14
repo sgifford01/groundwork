@@ -283,7 +283,7 @@ export const ITEMS = categoryItems('acquisitions', [
     estMinutes: 2,
     hints: ['How many $500 blocks are in the price, counting a part-block as a whole one?', 'Tax = ROUNDUP(price / 500, 0) × $0.55.'],
     vars: [
-      { name: 'price', min: 6000000, max: 14000000, step: 2750, format: 'usd' },
+      { name: 'price', min: 6000100, max: 14000100, step: 2750, format: 'usd' },
       { name: 'loan', formula: '=ROUND(price*0.6,-4)', format: 'usd' },
     ],
     answer: '=ROUNDUP(price/500,0)*0.55',
@@ -295,7 +295,7 @@ export const ITEMS = categoryItems('acquisitions', [
       { formula: '=price*0.0055', label: 'That reads $0.55 per $100. Per $500 it is 0.11% of the price.', category: 'arithmetic' },
     ],
     explanation:
-      '{price|usd} ÷ $500 = {=price/500|num1} blocks, rounded up to {=ROUNDUP(price/500,0)|int}. Tax = {=ROUNDUP(price/500,0)|int} × $0.55 = {=ROUNDUP(price/500,0)*0.55|usd2}, about 0.11% of the price. The City of San Diego has its own transfer tax ordinance, so a property inside the city needs that checked as well.',
+      '{price|usd} ÷ $500 = {=price/500|num1} blocks. The part-block counts as a whole one, so round up to {=ROUNDUP(price/500,0)|int}. Tax = {=ROUNDUP(price/500,0)|int} × $0.55 = {=ROUNDUP(price/500,0)*0.55|usd2}, about 0.11% of the price. The City of San Diego has its own transfer tax ordinance, so a property inside the city needs that checked as well.',
   },
 
   // ---------------------------------------------------------------- settlement statement
@@ -345,7 +345,7 @@ export const ITEMS = categoryItems('acquisitions', [
       { label: 'The rent proration is added to the seller’s proceeds. The seller collected rent for the buyer’s days, so it is a charge: −B7.', category: 'sign', cells: { C18: '=B7' } },
     ],
     explanation:
-      'These are the classic settlement statement errors (spec section 8): deposits on the wrong side, the earnest money not credited, and a proration that helps the party it should cost. The check row catches the first two at once, which is why escrow officers always balance the statement before anyone wires.',
+      'These are the classic settlement statement errors: deposits on the wrong side, the earnest money not credited, and a proration that helps the party it should cost. The check row catches the other two at once, which is why escrow officers always balance the statement before anyone wires. The deposit error moves both columns together, so money in still equals money out and only a line-by-line read finds it.',
   },
   {
     id: 'acquisitions-prorations-formula-cash-to-wire',
@@ -357,7 +357,7 @@ export const ITEMS = categoryItems('acquisitions', [
       'Write one formula for the cash the buyer must wire to escrow for a Kensington apartment purchase (illustrative figures). Uses: the price, the buyer’s closing costs and an initial capital reserve funded at closing. Sources: the new loan, the deposit already in escrow and the proration credits to the buyer.',
     tags: ['sources and uses', 'cash to close', 'prorations'],
     estMinutes: 2,
-    hints: ['Total the uses, then take off every source that is already covered.', 'Wire = price + costs + reserve − loan − deposit − credits.'],
+    hints: ['Which of the items listed are cash you have to find, and which are cash someone else is already supplying?', 'Three uses sit on top of the price, and three sources reduce the cash you wire. Add the first group and take off the second.', 'Wire = price + costs + reserve − loan − deposit − credits.'],
     workbook: {
       sheets: [
         sheet(
