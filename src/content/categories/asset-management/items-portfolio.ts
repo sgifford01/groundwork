@@ -226,6 +226,7 @@ export const ITEMS = categoryItems('asset-management', [
     estMinutes: 2,
     hints: [
       'The interest is owed whatever the properties earn. Equity is only part of the value.',
+      'Take the interest cost, as a share of property value, off the unlevered return, then express the result per dollar of equity.',
       'Levered return = (unlevered return - LTV x cost of debt) / (1 - LTV).',
     ],
     vars: [
@@ -248,7 +249,7 @@ export const ITEMS = categoryItems('asset-management', [
       },
     ],
     explanation:
-      'Per dollar of property: {unlevered|pct1} - {ltv|pct} x {debt_cost|pct1} = {=unlevered-ltv*debt_cost|pct1}. The equity is {=1-ltv|pct} of the value, so its return is {=unlevered-ltv*debt_cost|pct1} / {=1-ltv|pct} = {=(unlevered-ltv*debt_cost)/(1-ltv)|pct1}, against {unlevered|pct1} for the properties. Leverage that adds a point or two in a good year can multiply a bad year’s loss, which is why the portfolio manager sets the fund’s leverage with the bad years in mind.',
+      'Per dollar of property: {unlevered|pct1} - {ltv|pct} x {debt_cost|pct1} = {=unlevered-ltv*debt_cost|pct2}. The equity is {=1-ltv|pct} of the value, so its return is {=unlevered-ltv*debt_cost|pct2} / {=1-ltv|pct} = {=(unlevered-ltv*debt_cost)/(1-ltv)|pct1}, against {unlevered|pct1} for the properties. Leverage that adds a point or two in a good year can multiply a bad year’s loss, which is why the portfolio manager sets the fund’s leverage with the bad years in mind.',
   },
   {
     id: 'asset-management-portfolio-numeric-concentration-sale',

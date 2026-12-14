@@ -232,8 +232,8 @@ export const ITEMS = categoryItems('asset-management', [
     estMinutes: 8,
     hints: [
       'A reforecast keeps the months that have happened and replaces the rest with the new run rate. It never adds the budget on top.',
-      'Fill July across with a reference to June that stays put when copied ($G8). Expenses: AVERAGE of April to June, anchored the same way.',
-      'N8: =SUM(B8:M8). P9 (expenses): =O9-N9. Q8: =P8/O8.',
+      'July onward needs a reference to June that stays put when copied across. Expenses use the AVERAGE function over April to June, anchored the same way.',
+      'Revenue July: =$G8 (anchor the column). Expenses July: =AVERAGE($D9:$F9) style. N8: =SUM(B8:M8). P9 (expenses): =O9-N9. Q8: =P8/O8.',
     ],
     workbook: REFORECAST,
     mistakes: [
@@ -258,9 +258,9 @@ export const ITEMS = categoryItems('asset-management', [
     tags: ['benchmarks', 'per unit', 'expense ratio', 'budget'],
     estMinutes: 6,
     hints: [
-      'Per unit puts buildings of different sizes on the same footing. Is the figure per year or per month?',
-      'Per unit = annual amount / units (anchor the units). % of EGI = line / effective gross income (anchor EGI).',
-      'Against peers, favourable means you spend less: F11: =E11-C11.',
+      'Per unit puts buildings of different sizes on the same footing. Is the figure per year or per month? Which cell must stay fixed when you fill down?',
+      'Each per-unit figure divides by the number of units, and each ratio divides by effective gross income. Against peers, favourable means you spend less.',
+      'Per unit = annual amount / units (anchor the units). % of EGI = line / effective gross income (anchor EGI). Peers: F11: =E11-C11.',
     ],
     workbook: PER_UNIT,
     mistakes: [
@@ -323,21 +323,26 @@ export const ITEMS = categoryItems('asset-management', [
     hints: ['Recompute each variance and percentage with the convention, then read each comment against the numbers.', 'Read the summary against the totals.'],
     vars: [
       { name: 'units', choices: [180, 200, 240] },
-      { name: 'short', choices: [0.01, 0.015, 0.02] },
+      { name: 'short', choices: [0.02, 0.03, 0.04] },
       { name: 'over', choices: [0.18, 0.22, 0.26] },
       { name: 'rent_b', formula: '=units*2650*3', format: 'usd' },
       { name: 'rent_a', formula: '=ROUND(rent_b*(1-short),-2)', format: 'usd' },
       { name: 'other_b', formula: '=units*60*3', format: 'usd' },
       { name: 'other_a', formula: '=ROUND(other_b*1.06,-2)', format: 'usd' },
-      { name: 'pay_b', formula: '=ROUND(units*330,-2)', format: 'usd' },
+      { name: 'pay_b', formula: '=ROUND(units*560,-2)', format: 'usd' },
       { name: 'pay_a', formula: '=ROUND(pay_b*0.97,-2)', format: 'usd' },
-      { name: 'rm_b', formula: '=ROUND(units*290,-2)', format: 'usd' },
+      { name: 'rm_b', formula: '=ROUND(units*400,-2)', format: 'usd' },
       { name: 'rm_a', formula: '=ROUND(rm_b*(1+over),-2)', format: 'usd' },
-      { name: 'util_b', formula: '=ROUND(units*260,-2)', format: 'usd' },
+      { name: 'util_b', formula: '=ROUND(units*340,-2)', format: 'usd' },
       { name: 'util_a', formula: '=ROUND(util_b*1.08,-2)', format: 'usd' },
-      { name: 'ins_b', formula: '=ROUND(units*180,-2)', format: 'usd' },
-      { name: 'exp_b', formula: '=pay_b+rm_b+util_b+ins_b', format: 'usd' },
-      { name: 'exp_a', formula: '=pay_a+rm_a+util_a+ins_b', format: 'usd' },
+      { name: 'ins_b', formula: '=ROUND(units*240,-2)', format: 'usd' },
+      { name: 'tax_b', formula: '=ROUND(units*1000,-2)', format: 'usd' },
+      { name: 'mgmt_b', formula: '=ROUND(rent_b*0.03,-2)', format: 'usd' },
+      { name: 'mgmt_a', formula: '=ROUND(rent_a*0.03,-2)', format: 'usd' },
+      { name: 'adm_b', formula: '=ROUND(units*350,-2)', format: 'usd' },
+      { name: 'adm_a', formula: '=ROUND(adm_b*0.98,-2)', format: 'usd' },
+      { name: 'exp_b', formula: '=pay_b+rm_b+util_b+ins_b+tax_b+mgmt_b+adm_b', format: 'usd' },
+      { name: 'exp_a', formula: '=pay_a+rm_a+util_a+ins_b+tax_b+mgmt_a+adm_a', format: 'usd' },
       { name: 'noi_b', formula: '=rent_b+other_b-exp_b', format: 'usd' },
       { name: 'noi_a', formula: '=rent_a+other_a-exp_a', format: 'usd' },
     ],
@@ -354,6 +359,9 @@ export const ITEMS = categoryItems('asset-management', [
         { id: 'repairs', text: 'Repairs and maintenance', cells: ['{rm_b|usd}', '{rm_a|usd}', '{=rm_a-rm_b|usd}', '{=(rm_a-rm_b)/rm_b|pct1}', 'Favourable: the team closed more work orders than planned.'] },
         { id: 'utilities', text: 'Utilities', cells: ['{util_b|usd}', '{util_a|usd}', '{=util_b-util_a|usd}', '{=(util_b-util_a)/util_a|pct1}', 'Water and sewer charges rose in January.'] },
         { id: 'insurance', text: 'Insurance', cells: ['{ins_b|usd}', '{ins_b|usd}', '{=0|usd}', '{=0|pct1}', 'On budget.'] },
+        { id: 'taxes', text: 'Property taxes', cells: ['{tax_b|usd}', '{tax_b|usd}', '{=0|usd}', '{=0|pct1}', 'Billed as budgeted.'] },
+        { id: 'mgmt', text: 'Management fee', cells: ['{mgmt_b|usd}', '{mgmt_a|usd}', '{=mgmt_b-mgmt_a|usd}', '{=(mgmt_b-mgmt_a)/mgmt_b|pct1}', 'Fee is a percentage of collected rent, so it moved with rent.'] },
+        { id: 'admin', text: 'General and administrative', cells: ['{adm_b|usd}', '{adm_a|usd}', '{=adm_b-adm_a|usd}', '{=(adm_b-adm_a)/adm_b|pct1}', 'Fewer courier and printing charges.'] },
         { id: 'total-exp', text: 'Total operating expenses', cells: ['{exp_b|usd}', '{exp_a|usd}', '{=exp_b-exp_a|usd}', '{=(exp_b-exp_a)/exp_b|pct1}', 'See the lines above.'] },
         { id: 'noi', text: 'Net operating income', cells: ['{noi_b|usd}', '{noi_a|usd}', '{=noi_a-noi_b|usd}', '{=(noi_a-noi_b)/noi_b|pct1}', 'Below budget for the quarter.'] },
         { id: 'summary', text: 'Summary', cells: ['', '', '', '', 'Expenses were well controlled this quarter, and NOI is close to budget.'] },
@@ -362,7 +370,7 @@ export const ITEMS = categoryItems('asset-management', [
     issues: [
       {
         lines: ['repairs'],
-        label: 'Repairs are {=rm_a-rm_b|usd} OVER budget, which is unfavourable: the variance should be {=rm_b-rm_a|usd}. More work orders is a reason for the overspend, not good news.',
+        label: 'Repairs are {=rm_a-rm_b|usd} OVER budget, which is unfavourable: the variance should be {=rm_b-rm_a|usd} and the percentage {=(rm_b-rm_a)/rm_b|pct1}, so both carry the wrong sign. More work orders is a reason for the overspend, not good news.',
         category: 'sign',
       },
       {
@@ -377,7 +385,7 @@ export const ITEMS = categoryItems('asset-management', [
       },
     ],
     explanation:
-      'The asset manager’s job with a property manager’s report is to test it, not forward it. Recompute each variance with the convention, then read each comment against its number: here repairs ({=rm_a-rm_b|usd} over) is called favourable, one percentage uses the wrong base, and the summary describes a different quarter from the one in the table. The rent, other income, payroll and insurance lines are fine.',
+      'The asset manager’s job with a property manager’s report is to test it, not forward it. Recompute each variance with the convention, then read each comment against its number: here repairs ({=rm_a-rm_b|usd} over) is called favourable, one percentage uses the wrong base, and the summary describes the quarter as better than the table shows. Repairs has the wrong sign on both its dollar variance and its percentage. The other lines are fine.',
   },
   {
     id: 'asset-management-budgets-docreview-quarterly-update',
@@ -394,7 +402,7 @@ export const ITEMS = categoryItems('asset-management', [
       { name: 'phys', choices: [0.95, 0.96, 0.97], format: 'pct1' },
       { name: 'gap', choices: [0.05, 0.06, 0.07] },
       { name: 'econ', formula: '=phys-gap', format: 'pct1' },
-      { name: 'ytd_noi', min: 1800000, max: 2400000, step: 10000, format: 'usd' },
+      { name: 'ytd_noi', min: 900000, max: 1100000, step: 10000, format: 'usd' },
       { name: 'ytd_budget', formula: '=ROUND(ytd_noi*1.04,-3)', format: 'usd' },
       { name: 'budget_full', formula: '=ROUND(ytd_budget*2.03,-3)', format: 'usd' },
       { name: 'ins_over', choices: [38000, 46000, 54000], format: 'usd' },
@@ -406,7 +414,7 @@ export const ITEMS = categoryItems('asset-management', [
       title: 'Mid-year budget update to the owners (draft, fictional)',
       columns: ['Item', 'The draft says'],
       lines: [
-        { id: 'noi', text: 'NOI, January to June', cells: ['{ytd_noi|usd} against a budget of {ytd_budget|usd}: a variance of {=ytd_noi-ytd_budget|usd} ({=(ytd_noi-ytd_budget)/ytd_budget|pct1}).'] },
+        { id: 'noi', text: 'NOI, January to June', cells: ['{ytd_noi|usd} against a budget of {ytd_budget|usd}: a variance of {=ytd_noi-ytd_budget|usd}, or {=(ytd_noi-ytd_budget)/ytd_budget|pct1}.'] },
         { id: 'occupancy', text: 'Occupancy', cells: ['{phys|pct1} of units are leased, so rental revenue is tracking the budget.'] },
         { id: 'collections', text: 'Rent collected as % of potential rent at market', cells: ['{econ|pct1} for the half-year.'] },
         { id: 'insurance', text: 'Insurance: {ins_over|usd} unfavourable', cells: ['The renewal premium in March came in above budget. This is a timing difference and will reverse in the second half.'] },
@@ -434,7 +442,7 @@ export const ITEMS = categoryItems('asset-management', [
       },
     ],
     explanation:
-      'Owners read a budget update for two things: is the variance going to stay, and where will the year end? The painting and the marketing campaign are genuine timing differences; the insurance premium is not. Physical occupancy cannot support a claim about revenue when economic occupancy is {=phys-econ|pct1} lower. And a reforecast built on the full-year budget overstates the year by roughly half the budget.',
+      'Owners read a budget update for two things: is the variance going to stay, and where will the year end? The painting and the marketing campaign are genuine timing differences; the insurance premium is not. Physical occupancy cannot support a claim about revenue when economic occupancy is {=(phys-econ)*100|num1} percentage points lower. And a reforecast built on the full-year budget overstates the year by roughly half the budget.',
   },
 
   // ---------------------------------------------------------------- calculations
@@ -479,7 +487,7 @@ export const ITEMS = categoryItems('asset-management', [
       'After {months} months, repairs at a Point Loma apartment community are {ytd_over|usd} over budget (illustrative). Of that, {timing|usd} is exterior painting that was budgeted for November but done early, so it will reverse by year end. The rest is a higher monthly run rate that you expect to continue for the rest of the year. Using the convention that a POSITIVE variance is favourable, what full-year repairs variance do you expect?',
     tags: ['timing variance', 'permanent variance', 'reforecast', 'variance'],
     estMinutes: 2,
-    hints: ['Separate the part that reverses from the part that keeps happening.', 'The run-rate overspend to date covers only the months so far: scale it to twelve months. An overspend is negative.'],
+    hints: ['Separate the part that reverses from the part that keeps happening.', 'The part that keeps happening has only run for the months so far, so it needs scaling to a full year.', 'Run-rate overspend = over to date less the timing part; scale it by 12 / months so far. An overspend is a negative variance.'],
     vars: [
       { name: 'months', choices: [8, 9] },
       { name: 'ytd_over', min: 30000, max: 60000, step: 1000, format: 'usd' },

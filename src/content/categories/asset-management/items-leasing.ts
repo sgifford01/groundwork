@@ -134,12 +134,12 @@ export const ITEMS = categoryItems('asset-management', [
     topic: 'asset-management-leasing',
     title: 'Two proposals for the same suite',
     prompt:
-      'Two prospective tenants want the same 9,500 SF suite in a Carlsbad office building, each for five years (illustrative). Proposal A has a face rent of {face_a|usd2} per SF a year, with large improvements and several months free; Proposal B has a face rent of {face_b|usd2} with less of both. Your leasing team has worked out the net effective rent of each (the rent after spreading free rent and the owner’s leasing costs over the term): A is {ner_a|usd2} and B is {ner_b|usd2}. Credit and everything else are equal. Which proposal is better for the owner, and why?',
+      'Two prospective tenants want the same 9,500 SF suite in a Carlsbad office building, each for five years (illustrative). Proposal A has a face rent of {face_a|usd2} per SF a year (full-service gross, illustrative), with large improvements and several months free; Proposal B has a face rent of {face_b|usd2} with less of both. Your leasing team has worked out the net effective rent of each (the rent after spreading free rent and the owner’s leasing costs over the term): A is {ner_a|usd2} and B is {ner_b|usd2}. Credit and everything else are equal. Which proposal is better for the owner, and why?',
     tags: ['leasing strategy', 'net effective rent', 'proposals', 'asset management'],
     estMinutes: 1.5,
     hints: ['Face rent is what the lease says; net effective rent is what the owner keeps on average once the concessions are paid for.'],
     vars: [
-      { name: 'face_a', choices: [54, 56, 58], format: 'usd2' },
+      { name: 'face_a', choices: [43, 44, 45], format: 'usd2' },
       { name: 'gap', choices: [2, 3] },
       { name: 'face_b', formula: '=face_a-gap', format: 'usd2' },
       { name: 'give_b', choices: [3.5, 4] },
@@ -166,7 +166,7 @@ export const ITEMS = categoryItems('asset-management', [
       },
     ],
     explanation:
-      'Proposal B’s net effective rent of {ner_b|usd2} beats A’s {ner_a|usd2}, even though A’s face rent is {=face_a-face_b|usd2} higher. Asset managers compare proposals on net effective terms because concessions are real money; the ARGUS category covers how the net effective rent is calculated. Before approving, the asset manager would also weigh the term, the tenant’s credit and when the lease expires against the rest of the rent roll.',
+      'Proposal B’s net effective rent of {ner_b|usd2} beats A’s {ner_a|usd2}, even though A’s face rent is {=face_a-face_b|usd2} higher. Asset managers compare proposals on net effective terms because concessions are real money; the Commercial Leases & ARGUS category covers how the net effective rent is calculated. Before approving, the asset manager would also weigh the term, the tenant’s credit and when the lease expires against the rest of the rent roll.',
   },
   {
     id: 'asset-management-leasing-judgment-stacked-expiries',
@@ -250,7 +250,7 @@ export const ITEMS = categoryItems('asset-management', [
     topic: 'asset-management-leasing',
     title: 'Estimate the cost of turnover',
     prompt:
-      'At a Clairemont apartment community, {leases} leases expire this year and you expect {turnover|pct} of those tenants to leave (illustrative). Each departure costs {vacant} month(s) vacant and {free} month(s) free on the new lease, at a market rent of {rent|usd} a month, plus {turn|usd} to turn the unit. Estimate the total first-year cost of the expected move-outs, then work it out.',
+      'At a Clairemont apartment community, {leases} leases expire this year and you expect {turnover|pct} of those tenants to leave (illustrative). Each departure costs some vacancy (months vacant: {vacant}) and some free rent on the new lease (months free: {free}), at a market rent of {rent|usd} a month, plus {turn|usd} to turn the unit. Estimate the total first-year cost of the expected move-outs, then work it out.',
     tags: ['tenant retention', 'turnover', 'leasing strategy', 'mental math'],
     estMinutes: 2,
     hints: ['How many tenants actually leave? Each one costs months of rent plus a turn.'],
@@ -271,7 +271,7 @@ export const ITEMS = categoryItems('asset-management', [
       { formula: '=leases*turnover*rent*(vacant+free)', label: 'Each departure also needs the unit turned: add the turn cost.', category: 'omitted' },
     ],
     shortcut:
-      'Round the number leaving to a whole number, then cost one departure as months lost x rent, plus the turn. For example, 24 leaving at about 2 months of 2,700 plus 1,000 is about 24 x 6,400, roughly 150,000.',
+      'Tenants leaving: {leases} x {turnover|pct} = {=leases*turnover}. Cost one departure as months lost ({=vacant+free}) x rent, rounded to about {=ROUND(rent,-2)|usd}, plus the turn, rounded to about {=ROUND(turn,-2)|usd}. Multiply that by the number leaving.',
     explanation:
       'Tenants leaving: {leases} x {turnover|pct} = {=leases*turnover}. One departure costs {=vacant+free} months x {rent|usd} + {turn|usd} = {=rent*(vacant+free)+turn|usd}. Total: {=leases*turnover*(rent*(vacant+free)+turn)|usd}. That is the budget a retention programme competes with: if a modest renewal incentive keeps a few more tenants, it can pay for itself many times over.',
   },
