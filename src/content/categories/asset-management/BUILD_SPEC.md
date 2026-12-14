@@ -4,6 +4,7 @@
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
+| Status now | `in-progress`: Chunk 1 (who does what 6 more, budgets and variance 12 more; 18 questions) built 2026-12-14. 20 of 70 |
 | Build with | **Opus 5.5, high effort** |
 | Legal verification | Not required. Benchmark descriptions must be verified (section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -104,7 +105,59 @@ A reforecast replaces the months that have happened with actuals and updates the
 | Reforecast vs. budget | `gap` | `=forecast-budget_noi` | ($90,400) |
 | As % of budget | `gap_pct` | `=gap/budget_noi` | (5.8%) |
 
-#### Example 3: Physical vs. economic occupancy (`am-ex-occupancy`)
+#### Example 3: Is this variance material? (`am-ex-materiality`)
+
+Not every variance needs an explanation. A common policy: explain a line when the variance exceeds BOTH a percentage of budget and a dollar amount, measured on the size of the variance (ABS), so unfavourable and favourable surprises are both caught. The thresholds here are illustrative.
+
+| Given | Name | Value |
+|---|---|---:|
+| Repairs and maintenance, budget | `budget` | $268,000 |
+| Repairs and maintenance, actual | `actual` | $301,400 |
+| Threshold: % of budget | `pct_limit` | 5.0% |
+| Threshold: dollars | `usd_limit` | $10,000 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Variance (expense: budget - actual) | `variance` | `=budget-actual` | ($33,400) |
+| Variance % of budget | `variance_pct` | `=variance/budget` | (12.5%) |
+| Explain? (1 = yes) | `flag` | `=IF(AND(ABS(variance)>usd_limit,ABS(variance_pct)>pct_limit),1,0)` | 1 |
+
+*Note.* Without ABS an unfavourable variance (a negative number) would never exceed a positive threshold, and the worst lines would go unexplained.
+
+#### Example 4: Timing vs. permanent variance at year end (`am-ex-timing-variance`)
+
+A timing variance reverses later in the year (work done early that was budgeted for a later month). A permanent one does not, and if it comes from a run rate it keeps growing. Year-end variance = the permanent part to date, annualised. Positive = favourable.
+
+| Given | Name | Value |
+|---|---|---:|
+| Months of actuals | `months` | 8 |
+| Repairs over budget to date | `ytd_over` | $42,000 |
+| Of which: painting done early, budgeted for November | `timing` | $18,000 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Run-rate overspend to date | `run_over` | `=ytd_over-timing` | $24,000 |
+| Expected year-end variance | `year_end` | `=-run_over*12/months` | ($36,000) |
+| Wrong: annualising the whole overspend | `naive` | `=-ytd_over*12/months` | ($63,000) |
+
+#### Example 5: Per-unit and % of EGI benchmarks (`am-ex-per-unit`)
+
+Dividing each budget line by the number of units (a year) and by effective gross income makes properties of different sizes comparable. Against a peer figure, positive = cheaper than peers (favourable). Peer figures here are illustrative.
+
+| Given | Name | Value |
+|---|---|---:|
+| Units | `units` | 148 |
+| Repairs and maintenance, annual | `repairs` | $192,000 |
+| Effective gross income | `egi` | $4,364,000 |
+| Peer repairs per unit (illustrative) | `peer` | $1,150 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Repairs per unit per year | `per_unit` | `=repairs/units` | $1,297 |
+| Repairs as % of EGI | `pct_egi` | `=repairs/egi` | 4.4% |
+| Per unit vs. peers (+ = cheaper) | `vs_peer` | `=peer-per_unit` | ($147) |
+
+#### Example 6: Physical vs. economic occupancy (`am-ex-occupancy`)
 
 Physical occupancy counts units. Economic occupancy counts money: rent collected / rent if every unit were leased at market. Concessions, loss-to-lease and bad debt open a gap between them.
 
@@ -121,7 +174,7 @@ Physical occupancy counts units. Economic occupancy counts money: rent collected
 | Potential rent at market | `potential` | `=units*market_rent` | $486,000 |
 | Economic occupancy | `economic` | `=collected/potential` | 89.2% |
 
-#### Example 4: Return on a unit renovation (`am-ex-capex-roi`)
+#### Example 7: Return on a unit renovation (`am-ex-capex-roi`)
 
 Return on cost = annual rent premium / cost per unit. Value created = premium / cap rate. A project is worth doing if the value created comfortably exceeds its cost within the hold period.
 
@@ -142,7 +195,7 @@ Return on cost = annual rent premium / cost per unit. Value created = premium / 
 | Value created per unit | `value_created` | `=annual_premium/cap` | $40,000 |
 | Value created less cost | `profit` | `=value_created-all_in` | $25,500 |
 
-#### Example 5: Renew the tenant or go to market? (`am-ex-renew-vs-new`)
+#### Example 8: Renew the tenant or go to market? (`am-ex-renew-vs-new`)
 
 A new lease at a higher rent is not automatically better: count vacancy, turn cost and concessions. Compare first-year net income per unit under each choice. (The rent arithmetic for commercial concessions belongs to the ARGUS category; this is the decision.)
 
@@ -161,7 +214,7 @@ A new lease at a higher rent is not automatically better: count vacancy, turn co
 | Renewal advantage in year one | `advantage` | `=renew_income-new_income` | $5,300 |
 | New rent needed to break even | `breakeven_rent` | `=(renew_income+turn_cost)/(12-vacant_months-free_months)` | $3,380 |
 
-#### Example 6: Hold or sell: the return on staying in (`am-ex-hold-sell`)
+#### Example 9: Hold or sell: the return on staying in (`am-ex-hold-sell`)
 
 The equity at stake in a hold decision is what you would net by selling TODAY, not what was invested originally. The IRR of holding is the return on that forgone cash from future cash flows and a later sale. Sell if it is below what the money could earn elsewhere at similar risk.
 
@@ -183,7 +236,7 @@ The equity at stake in a hold decision is what you would net by selling TODAY, n
 
 *Note.* Using the ORIGINAL equity instead of today’s net proceeds is the classic error (sunk cost). A negative spread argues for selling; a positive one for holding.
 
-#### Example 7: Refinance instead of selling (`am-ex-refi-vs-sell`)
+#### Example 10: Refinance instead of selling (`am-ex-refi-vs-sell`)
 
 A cash-out refinance returns capital without a sale: proceeds = new loan - old loan - costs. The owner keeps the asset and its risk, with more debt on it.
 
@@ -202,7 +255,7 @@ A cash-out refinance returns capital without a sale: proceeds = new loan - old l
 | Share of original equity returned | `returned` | `=cash_out/equity_invested` | 37.2% |
 | Equity left in the property | `equity_left` | `=value-new_loan` | $16,400,000 |
 
-#### Example 8: Same-store NOI growth (`am-ex-same-store`)
+#### Example 11: Same-store NOI growth (`am-ex-same-store`)
 
 To judge operations, compare only properties owned in both periods ("same store"). Acquisitions and sales distort a total.
 
@@ -217,7 +270,7 @@ To judge operations, compare only properties owned in both periods ("same store"
 | Same-store growth | `same_growth` | `=same_now/same_prior-1` | 4.0% |
 | Total NOI growth (misleading) | `total_growth` | `=(same_now+acquired_now)/same_prior-1` | 16.5% |
 
-#### Example 9: How fund leverage changes returns (`am-ex-fund-leverage`)
+#### Example 12: How fund leverage changes returns (`am-ex-fund-leverage`)
 
 Levered return = (unlevered return - LTV x cost of debt) / (1 - LTV). Leverage magnifies the gap between the asset return and the cost of debt, in both directions.
 
@@ -235,7 +288,7 @@ Levered return = (unlevered return - LTV x cost of debt) / (1 - LTV). Leverage m
 | Boost in the good year | `boost` | `=levered-unlevered` | 1.0% |
 | Extra loss in the bad year | `drag` | `=levered_bad-bad_year` | (7.0%) |
 
-#### Example 10: Gross vs. net fund return (one-year simplification) (`am-ex-gross-net`)
+#### Example 13: Gross vs. net fund return (one-year simplification) (`am-ex-gross-net`)
 
 Investors receive the net return: the gross return less the management fee and the manager’s share of profit above a preferred return. This one-year version shows the mechanics; real funds compute it over the fund life.
 
@@ -256,7 +309,7 @@ Investors receive the net return: the gross return less the management fee and t
 | Net return to investors | `net` | `=(after_fee-promote_amount)/capital` | 10.8% |
 | Gross-to-net spread | `drag` | `=gross-net` | 2.2% |
 
-#### Example 11: Portfolio concentration (`am-ex-concentration`)
+#### Example 14: Portfolio concentration (`am-ex-concentration`)
 
 Diversification is measured by shares of value: by property type, by market, and by single asset. A portfolio whose largest position or market is a large share of the total carries concentration risk.
 
