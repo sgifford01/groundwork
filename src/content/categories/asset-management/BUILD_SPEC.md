@@ -4,7 +4,7 @@
 |---|---|
 | Tier | Large (tier id `BIG`): 70 questions, two difficulty levels (1 Foundations, 2 Applied), one capstone case (level 3) |
 | Status when this spec was written | `planned`, 2 seed questions built |
-| Status now | `in-progress`: Chunk 1 (who does what 6 more, budgets and variance 12 more; 18 questions) built 2026-12-14. Chunk 2 (capex planning 8, leasing strategy 9; 17 questions) built 2026-12-14. 37 of 70 |
+| Status now | `in-progress`: Chunk 1 (who does what 6 more, budgets and variance 12 more; 18 questions) built 2026-12-14. Chunk 2 (capex planning 8, leasing strategy 9; 17 questions) built 2026-12-14. Chunk 3 (hold, sell or refinance 10, investor reporting 7; 17 questions) built 2026-12-14. 54 of 70 |
 | Build with | **Opus 5.5, high effort** |
 | Legal verification | Not required. Benchmark descriptions must be verified (section 11) |
 | Read first | `CLAUDE.md`, `docs/BUILDING_CATEGORIES.md`, this file, `items.ts` in this folder |
@@ -323,7 +323,71 @@ A cash-out refinance returns capital without a sale: proceeds = new loan - old l
 | Share of original equity returned | `returned` | `=cash_out/equity_invested` | 37.2% |
 | Equity left in the property | `equity_left` | `=value-new_loan` | $16,400,000 |
 
-#### Example 14: Same-store NOI growth (`am-ex-same-store`)
+#### Example 14: Hold, or sell and reinvest: compare the money at the end (`am-ex-reinvest`)
+
+Selling today and reinvesting the net proceeds at the return available elsewhere is the real alternative to holding. Compare the wealth each choice leaves at the end of the hold, with the cash flows from holding also reinvested at that rate. A positive difference means the hold earns more than the reinvestment rate.
+
+| Given | Name | Value |
+|---|---|---:|
+| Net sale proceeds to equity today | `net_today` | $15,500,000 |
+| Cash flow from holding, year 1 | `cf_a` | $853,000 |
+| Cash flow, year 2 | `cf_b` | $879,000 |
+| Cash flow, year 3 | `cf_c` | $904,000 |
+| Net sale proceeds at the end of year 3 | `net_later` | $17,050,000 |
+| Return available on reinvested money | `rate` | 9% |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Hold: cash flows reinvested to year 3, plus the later sale | `hold_end` | `=cf_a*(1+rate)^2+cf_b*(1+rate)+cf_c+net_later` | $19,925,559 |
+| Sell today and reinvest for three years | `sell_end` | `=net_today*(1+rate)^3` | $20,072,950 |
+| Advantage of holding (+ = hold) | `advantage` | `=hold_end-sell_end` | ($147,390) |
+| Check: IRR of holding | `hold_irr` | `=IRR({-net_today,cf_a,cf_b,cf_c+net_later})` | 8.7% |
+
+*Note.* The advantage of holding and the IRR spread over the reinvestment rate always agree in sign: both ask whether staying in beats what today’s cash could earn elsewhere.
+
+#### Example 15: The price needed to get the original equity back (`am-ex-break-even-price`)
+
+Net sale proceeds = price - selling costs - loan payoff - prepayment cost. Working backwards, the price that returns the original equity = (equity + loan x (1 + prepayment %)) / (1 - selling costs %). It is a useful number for the owners, but not a reason to hold: the decision rests on today’s value, not on what was paid.
+
+| Given | Name | Value |
+|---|---|---:|
+| Forward NOI | `noi` | $2,350,000 |
+| Cap rate a buyer would pay (illustrative) | `cap` | 5.00% |
+| Selling costs (% of price) | `sell_pct` | 1.5% |
+| Loan balance | `loan` | $27,500,000 |
+| Prepayment cost (% of balance, from the loan documents) | `prepay` | 2.0% |
+| Equity originally invested | `equity` | $18,000,000 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Sale price | `price` | `=noi/cap` | $47,000,000 |
+| Net sale proceeds to equity | `net` | `=price*(1-sell_pct)-loan*(1+prepay)` | $18,245,000 |
+| Gain or loss on the original equity | `gain` | `=net-equity` | $245,000 |
+| Price needed to return the original equity | `break_even` | `=(equity+loan*(1+prepay))/(1-sell_pct)` | $46,751,269 |
+
+#### Example 16: From NOI to distributions (`am-ex-noi-to-distributions`)
+
+NOI is not the cash investors receive. Capital spending, debt service (interest and principal) and deposits to reserves come off first; what is left is distributable cash. Distribution yield = distributable cash a year / equity invested.
+
+| Given | Name | Value |
+|---|---|---:|
+| NOI, quarter | `noi` | $1,205,000 |
+| Capital spending, quarter | `capex` | $210,000 |
+| Debt service (interest and principal), quarter | `debt_service` | $610,000 |
+| Deposit to reserves, quarter | `reserve` | $60,000 |
+| Equity invested | `equity` | $38,000,000 |
+
+| Step | Name | Formula | Result |
+|---|---|---|---:|
+| Cash flow before debt service | `before_debt` | `=noi-capex` | $995,000 |
+| Cash flow after debt service | `after_debt` | `=before_debt-debt_service` | $385,000 |
+| Distributable cash | `distributable` | `=after_debt-reserve` | $325,000 |
+| Distribution yield, annualised | `yield` | `=distributable*4/equity` | 3.4% |
+| Distributable cash as a share of NOI | `payout` | `=distributable/noi` | 27.0% |
+
+*Note.* Capex sits below NOI, but it still uses cash, which is why distributions can fall in a quarter when NOI rises.
+
+#### Example 17: Same-store NOI growth (`am-ex-same-store`)
 
 To judge operations, compare only properties owned in both periods ("same store"). Acquisitions and sales distort a total.
 
@@ -338,7 +402,7 @@ To judge operations, compare only properties owned in both periods ("same store"
 | Same-store growth | `same_growth` | `=same_now/same_prior-1` | 4.0% |
 | Total NOI growth (misleading) | `total_growth` | `=(same_now+acquired_now)/same_prior-1` | 16.5% |
 
-#### Example 15: How fund leverage changes returns (`am-ex-fund-leverage`)
+#### Example 18: How fund leverage changes returns (`am-ex-fund-leverage`)
 
 Levered return = (unlevered return - LTV x cost of debt) / (1 - LTV). Leverage magnifies the gap between the asset return and the cost of debt, in both directions.
 
@@ -356,7 +420,7 @@ Levered return = (unlevered return - LTV x cost of debt) / (1 - LTV). Leverage m
 | Boost in the good year | `boost` | `=levered-unlevered` | 1.0% |
 | Extra loss in the bad year | `drag` | `=levered_bad-bad_year` | (7.0%) |
 
-#### Example 16: Gross vs. net fund return (one-year simplification) (`am-ex-gross-net`)
+#### Example 19: Gross vs. net fund return (one-year simplification) (`am-ex-gross-net`)
 
 Investors receive the net return: the gross return less the management fee and the manager’s share of profit above a preferred return. This one-year version shows the mechanics; real funds compute it over the fund life.
 
@@ -377,7 +441,7 @@ Investors receive the net return: the gross return less the management fee and t
 | Net return to investors | `net` | `=(after_fee-promote_amount)/capital` | 10.8% |
 | Gross-to-net spread | `drag` | `=gross-net` | 2.2% |
 
-#### Example 17: Portfolio concentration (`am-ex-concentration`)
+#### Example 20: Portfolio concentration (`am-ex-concentration`)
 
 Diversification is measured by shares of value: by property type, by market, and by single asset. A portfolio whose largest position or market is a large share of the total carries concentration risk.
 
